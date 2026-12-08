@@ -1,0 +1,268 @@
+<div class="page-header">
+  <h1>{{ 'nav.trips' | translate }}</h1>
+  @if (canOperate) {
+    <p-button
+      icon="pi pi-calendar-plus"
+      [label]="'trips.generate' | translate"
+      (onClick)="generateOpen = true"
+    />
+  }
+</div>
+
+<div class="toolbar">
+  <p-datepicker
+    [(ngModel)]="dates"
+    selectionMode="range"
+    [readonlyInput]="true"
+    dateFormat="yy-mm-dd"
+    (onSelect)="filter()"
+    [showIcon]="true"
+    [placeholder]="'trips.dates' | translate"
+  />
+  <p-select
+    [options]="statusOptions"
+    optionValue="value"
+    [(ngModel)]="status"
+    (onChange)="filter()"
+    [showClear]="true"
+    [placeholder]="'common.status' | translate"
+  >
+    <ng-template #selectedItem let-option>{{ option.label | translate }}</ng-template>
+    <ng-template #item let-option>{{ option.label | translate }}</ng-template>
+  </p-select>
+  <p-select
+    [options]="lookups.routes()"
+    optionLabel="name"
+    optionValue="id"
+    [(ngModel)]="routeId"
+    (onChange)="filter()"
+    [showClear]="true"
+    [filter]="true"
+    [placeholder]="'common.route' | translate"
+  />
+  <p-select
+    [options]="lookups.operators()"
+    optionLabel="businessName"
+    optionValue="ownerId"
+    [(ngModel)]="ownerId"
+    (onChange)="filter()"
+    [showClear]="true"
+    [filter]="true"
+    [placeholder]="'common.operator' | translate"
+  />
+  @if (scheduleId()) {
+    <span class="muted">{{ 'trips.oneSchedule' | translate }}</span>
+  }
+</div>
+
+<p-table
+  [value]="trips()"
+  [lazy]="true"
+  (onLazyLoad)="load($event)"
+  [loading]="loading()"
+  [paginator]="true"
+  [rows]="pageSize"
+  [first]="first"
+  [totalRecords]="total()"
+  [rowsPerPageOptions]="[25, 50, 100]"
+>
+  <ng-template #header>
+    <tr>
+      <th>{{ 'trips.departure' | translate }}</th>
+      <th>{{ 'common.route' | translate }}</th>
+      <th>{{ 'common.operator' | translate }}</th>
+      <th>{{ 'common.vehicle' | translate }}</th>
+      <th>{{ 'common.driver' | translate }}</th>
+      <th>{{ 'trips.seats' | translate }}</th>
+      <th>{{ 'common.price' | translate }}</th>
+      <th>{{ 'common.status' | translate }}</th>
+      <th></th>
+    </tr>
+  </ng-template>
+  <ng-template #body let-trip>
+    <tr>
+      <td>{{ trip.departureUtc | date: 'EEE d MMM, HH:mm' : timeZone }}</td>
+      <td>
+        {{ trip.routeName }}
+        <div class="muted">
+          {{ typeKey(trip.tripType) | translate }}
+          @if (trip.hasAirConditioning) {
+            · A/C
+          }
+        </div>
+      </td>
+      <td>{{ trip.operatorName }}</td>
+      <td>{{ trip.vehicleRegistration }}</td>
+      <td>
+        @if (trip.driverName) {
+          {{ trip.driverName }}
+        } @else {
+          <p-tag [value]="'trips.noDriver' | translate" severity="warn" />
+        }
+      </td>
+      <td>{{ trip.totalSeats }}</td>
+      <td>LKR {{ trip.seatPrice | number: '1.0-2' }}</td>
+      <td>
+        <p-tag
+          [value]="statusKey(trip.status) | translate"
+          [severity]="statusSeverity(trip.status)"
+        />
+        @if (trip.cancellationReason) {
+          <div class="muted">{{ trip.cancellationReason }}</div>
+        }
+      </td>
+      <td class="actions">
+        <p-button
+          icon="pi pi-search"
+          [text]="true"
+          (onClick)="open(trip)"
+          [ariaLabel]="'common.view' | translate"
+        />
+        @if (canCancel(trip)) {
+          <p-button
+            icon="pi pi-times-circle"
+            [text]="true"
+            severity="danger"
+            (onClick)="askCancel(trip)"
+            [ariaLabel]="'trips.cancel' | translate"
+          />
+        }
+      </td>
+    </tr>
+  </ng-template>
+  <ng-template #emptymessage
+    ><tr>
+      <td colspan="9" class="muted">{{ 'common.empty' | translate }}</td>
+    </tr></ng-template
+  >
+</p-table>
+
+<p-dialog
+  [header]="'trips.detail' | translate"
+  [(visible)]="detailOpen"
+  [modal]="true"
+  [style]="{ width: '52rem' }"
+>
+  @if (detail(); as trip) {
+    <dl class="details">
+      <dt>{{ 'common.route' | translate }}</dt>
+      <dd>{{ trip.routeName }}</dd>
+      <dt>{{ 'common.operator' | translate }}</dt>
+      <dd>{{ trip.operatorName }}</dd>
+      <dt>{{ 'common.vehicle' | translate }}</dt>
+      <dd>{{ trip.vehicleRegistration }} · {{ trip.seatLayout.name }}</dd>
+      <dt>{{ 'common.status' | translate }}</dt>
+      <dd>
+        <p-tag
+          [value]="statusKey(trip.status) | translate"
+          [severity]="statusSeverity(trip.status)"
+        />
+        @if (trip.isBookable) {
+          · {{ 'trips.bookable' | translate }}
+        }
+      </dd>
+      <dt>{{ 'common.price' | translate }}</dt>
+      <dd>
+        {{ trip.currency }} {{ trip.seatPrice | number: '1.0-2' }} +
+        {{ 'trips.bookingFee' | translate }} {{ trip.bookingFeePerSeat | number: '1.0-2' }}
+      </dd>
+      @if (trip.cancellationPolicy; as policy) {
+        <dt>{{ 'pricing.policy' | translate }}</dt>
+        <dd>
+          {{ policy.name }}:
+          @for (rule of policy.rules; track rule.minHoursBeforeDeparture; let last = $last) {
+            {{ rule.minHoursBeforeDeparture }}h+ → {{ rule.refundPercent }}%
+            @if (!last) {
+              ,
+            }
+          }
+        </dd>
+      }
+      @if (trip.notes) {
+        <dt>{{ 'trips.notes' | translate }}</dt>
+        <dd>{{ trip.notes }}</dd>
+      }
+    </dl>
+
+    <h3>{{ 'routes.stops' | translate }}</h3>
+    <p-table [value]="trip.stops" size="small">
+      <ng-template #body let-stop>
+        <tr>
+          <td>{{ stop.sequence }}</td>
+          <td>{{ stop.stop.name }}</td>
+          <td>{{ stop.timeUtc | date: 'HH:mm' : timeZone }}</td>
+          <td>
+            @if (stop.allowsPickup) {
+              {{ 'routes.pickup' | translate }}
+            }
+            @if (stop.allowsDrop) {
+              {{ 'routes.drop' | translate }}
+            }
+          </td>
+          <td class="muted">
+            {{ stop.pickupPoints.length }} {{ 'stops.pickupPoints' | translate }}
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+
+    @if (trip.fares.length) {
+      <h3>{{ 'trips.fares' | translate }}</h3>
+      <p-table [value]="trip.fares" size="small">
+        <ng-template #body let-fare>
+          <tr>
+            <td>{{ stopName(trip, fare.fromStopId) }} → {{ stopName(trip, fare.toStopId) }}</td>
+            <td>{{ trip.currency }} {{ fare.price | number: '1.0-2' }}</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    }
+  } @else {
+    <p class="muted">{{ 'common.loading' | translate }}</p>
+  }
+</p-dialog>
+
+<pa-reason-dialog
+  [(visible)]="cancelOpen"
+  title="trips.cancel"
+  prompt="trips.cancelPrompt"
+  confirmLabel="trips.cancel"
+  (confirmed)="cancel($event)"
+/>
+
+<p-dialog
+  [header]="'trips.generate' | translate"
+  [(visible)]="generateOpen"
+  [modal]="true"
+  [focusOnShow]="false"
+  [style]="{ width: '28rem' }"
+>
+  <p class="muted">{{ 'trips.generateHint' | translate }}</p>
+  <div class="grid-form">
+    <label
+      >{{ 'trips.fromDate' | translate
+      }}<p-datepicker
+        [(ngModel)]="generateFrom"
+        dateFormat="yy-mm-dd"
+        [showIcon]="true"
+        appendTo="body"
+    /></label>
+    <label
+      >{{ 'trips.days' | translate
+      }}<p-inputnumber [(ngModel)]="generateDays" [min]="1" [max]="120" [showButtons]="true"
+    /></label>
+  </div>
+  <ng-template #footer>
+    <p-button
+      [label]="'common.cancel' | translate"
+      severity="secondary"
+      [text]="true"
+      (onClick)="generateOpen = false"
+    />
+    <p-button
+      [label]="'trips.generate' | translate"
+      [loading]="generating()"
+      (onClick)="generate()"
+    />
+  </ng-template>
+</p-dialog>

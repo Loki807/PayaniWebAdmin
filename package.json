@@ -1,0 +1,47 @@
+{
+  "name": "payani",
+  "version": "0.0.0",
+  "scripts": {
+    "ng": "ng",
+    "prestart": "node scripts/write-license.mjs",
+    "start": "ng serve payani-admin",
+    "prebuild": "node scripts/write-license.mjs",
+    "build": "ng build payani-admin",
+    "watch": "ng build --watch --configuration development",
+    "pretest": "node scripts/write-license.mjs",
+    "test": "ng test payani-admin --watch=false",
+    "lint:format": "prettier --check \"projects/**/*.{ts,html,scss,json}\"",
+    "api:generate": "nswag run nswag/identity.nswag && nswag run nswag/fleet.nswag && nswag run nswag/trip.nswag",
+    "api:download": "node scripts/download-openapi.mjs",
+    "i18n:generate": "python3 scripts/i18n-source.py",
+    "i18n:check": "node scripts/check-i18n.mjs"
+  },
+  "private": true,
+  "packageManager": "npm@10.9.9",
+  "dependencies": {
+    "@angular/cdk": "^22.3.2",
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "@angular/router": "^22.3.0",
+    "@ngx-translate/core": "^18.1.0",
+    "@ngx-translate/http-loader": "^18.1.0",
+    "@primeuix/themes": "^3.1.1",
+    "primeicons": "^8.1.0",
+    "primeng": "^22.1.6",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.0",
+    "@angular/cli": "^22.3.0",
+    "@angular/compiler-cli": "^22.3.0",
+    "jsdom": "^31.0.0",
+    "nswag": "^14.8.0",
+    "prettier": "^3.8.1",
+    "typescript": "~6.0.2",
+    "vitest": "^5.0.0"
+  }
+}

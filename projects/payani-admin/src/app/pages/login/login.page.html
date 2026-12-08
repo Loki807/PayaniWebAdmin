@@ -1,0 +1,72 @@
+<div class="login">
+  <p-card>
+    <ng-template #title>
+      <div class="heading">
+        <span class="logo">P</span>
+        <div>
+          <div>Payani</div>
+          <small>{{ 'app.adminPanel' | translate }}</small>
+        </div>
+      </div>
+    </ng-template>
+
+    @if (challenge(); as sent) {
+      <form (ngSubmit)="verify()" class="form">
+        <p>{{ 'auth.codeSentTo' | translate: { phone: sent.phoneNumber } }}</p>
+        <p-inputotp
+          name="code"
+          [(ngModel)]="code"
+          [length]="sent.codeLength"
+          [integerOnly]="true"
+        />
+        <p-button
+          type="submit"
+          [label]="'auth.signIn' | translate"
+          [loading]="busy()"
+          [disabled]="code.length !== sent.codeLength"
+        />
+        <p-button
+          type="button"
+          [label]="'auth.changeNumber' | translate"
+          [link]="true"
+          (onClick)="changeNumber()"
+        />
+      </form>
+    } @else {
+      <form (ngSubmit)="requestCode()" class="form">
+        <label for="phone">{{ 'auth.phoneNumber' | translate }}</label>
+        <input
+          pInputText
+          id="phone"
+          name="phone"
+          [(ngModel)]="phoneNumber"
+          placeholder="+94 77 123 4567"
+          autocomplete="tel"
+          required
+        />
+        <p-button
+          type="submit"
+          [label]="'auth.sendCode' | translate"
+          [loading]="busy()"
+          [disabled]="phoneNumber.trim().length < 9"
+        />
+      </form>
+    }
+
+    @if (error(); as message) {
+      <p class="error" role="alert">{{ message | translate }}</p>
+    }
+
+    <ng-template #footer>
+      <p-select
+        [options]="languages"
+        optionLabel="label"
+        optionValue="code"
+        [ngModel]="language.current()"
+        (ngModelChange)="setLanguage($event)"
+        size="small"
+        ariaLabel="Language"
+      />
+    </ng-template>
+  </p-card>
+</div>

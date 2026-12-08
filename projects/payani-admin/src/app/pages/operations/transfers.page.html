@@ -1,0 +1,76 @@
+<div class="page-header">
+  <h1>{{ 'nav.transfers' | translate }}</h1>
+</div>
+
+<div class="toolbar">
+  <p-select
+    [options]="airports()"
+    optionLabel="nameEn"
+    optionValue="id"
+    [(ngModel)]="airportId"
+    (onChange)="load()"
+    [showClear]="true"
+    [placeholder]="'transfers.airport' | translate"
+  />
+  <p-select
+    [options]="lookups.operators()"
+    optionLabel="businessName"
+    optionValue="ownerId"
+    [(ngModel)]="ownerId"
+    (onChange)="load()"
+    [showClear]="true"
+    [filter]="true"
+    [placeholder]="'common.operator' | translate"
+  />
+</div>
+
+<p-table [value]="rates()" [loading]="loading()" [paginator]="true" [rows]="25">
+  <ng-template #header>
+    <tr>
+      <th>{{ 'transfers.airport' | translate }}</th>
+      <th>{{ 'transfers.destination' | translate }}</th>
+      <th>{{ 'common.operator' | translate }}</th>
+      <th>{{ 'common.vehicle' | translate }}</th>
+      <th>{{ 'transfers.maxPassengers' | translate }}</th>
+      <th>{{ 'common.price' | translate }}</th>
+      <th>{{ 'common.status' | translate }}</th>
+      <th></th>
+    </tr>
+  </ng-template>
+  <ng-template #body let-rate>
+    <tr>
+      <td>{{ rate.airportName }}</td>
+      <td>{{ rate.destination }}</td>
+      <td>{{ rate.operatorName }}</td>
+      <td>
+        {{ vehicleTypeKey(rate.vehicleType) | translate }}
+        @if (rate.hasAirConditioning) {
+          · A/C
+        }
+      </td>
+      <td>{{ rate.maxPassengers }}</td>
+      <td>LKR {{ rate.price | number: '1.0-2' }}</td>
+      <td>
+        <p-tag
+          [value]="(rate.isActive ? 'common.active' : 'common.inactive') | translate"
+          [severity]="rate.isActive ? 'success' : 'secondary'"
+        />
+      </td>
+      <td class="actions">
+        @if (canOperate) {
+          <p-button
+            [icon]="rate.isActive ? 'pi pi-eye-slash' : 'pi pi-eye'"
+            [text]="true"
+            (onClick)="toggle(rate)"
+            [ariaLabel]="(rate.isActive ? 'common.deactivate' : 'common.activate') | translate"
+          />
+        }
+      </td>
+    </tr>
+  </ng-template>
+  <ng-template #emptymessage
+    ><tr>
+      <td colspan="8" class="muted">{{ 'common.empty' | translate }}</td>
+    </tr></ng-template
+  >
+</p-table>

@@ -1,0 +1,45 @@
+.login {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--p-primary-700), var(--p-surface-900));
+
+  p-card {
+    width: min(26rem, 92vw);
+  }
+}
+
+.heading {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+
+  small {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: var(--p-surface-500);
+  }
+}
+
+.logo {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.5rem;
+  display: grid;
+  place-items: center;
+  background: var(--p-primary-500);
+  color: var(--p-surface-0);
+  font-weight: 700;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.error {
+  color: var(--p-red-600);
+  margin-top: 1rem;
+}

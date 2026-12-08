@@ -1,0 +1,145 @@
+<div class="page-header">
+  <h1>{{ (isNew ? 'routes.add' : 'routes.edit') | translate }}</h1>
+  <p-button
+    icon="pi pi-arrow-left"
+    [label]="'common.back' | translate"
+    severity="secondary"
+    [text]="true"
+    routerLink="/network/routes"
+  />
+</div>
+
+<section class="panel">
+  <div class="grid-form">
+    <label
+      >{{ 'routes.code' | translate
+      }}<input pInputText [(ngModel)]="code" [disabled]="!isNew" maxlength="20"
+    /></label>
+    <label
+      >{{ 'routes.slug' | translate
+      }}<input
+        pInputText
+        [(ngModel)]="slug"
+        [disabled]="!isNew"
+        [placeholder]="'routes.slugHint' | translate"
+    /></label>
+    <label
+      >{{ 'common.name' | translate }}<input pInputText [(ngModel)]="name" [disabled]="!canOperate"
+    /></label>
+    <label
+      >{{ 'routes.distance' | translate }} (km)<p-inputnumber
+        [(ngModel)]="distanceKm"
+        [min]="1"
+        [maxFractionDigits]="1"
+        [disabled]="!canOperate"
+    /></label>
+    <label
+      >{{ 'routes.durationMinutes' | translate
+      }}<p-inputnumber [(ngModel)]="durationMinutes" [min]="1" [disabled]="!canOperate"
+    /></label>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>{{ 'routes.stops' | translate }}</h2>
+  <p class="muted">{{ 'routes.stopsHint' | translate }}</p>
+  <p-table [value]="rows" dataKey="key" size="small">
+    <ng-template #header>
+      <tr>
+        <th>#</th>
+        <th>{{ 'routes.stop' | translate }}</th>
+        <th>{{ 'routes.minutesFromStart' | translate }}</th>
+        <th>{{ 'routes.kmFromStart' | translate }}</th>
+        <th>{{ 'routes.pickup' | translate }}</th>
+        <th>{{ 'routes.drop' | translate }}</th>
+        <th></th>
+      </tr>
+    </ng-template>
+    <ng-template #body let-row let-i="rowIndex">
+      <tr>
+        <td>{{ i + 1 }}</td>
+        <td>
+          <p-select
+            [options]="allStops()"
+            optionValue="id"
+            [optionLabel]="'nameEn'"
+            [filter]="true"
+            filterBy="nameEn,code"
+            [(ngModel)]="row.stopId"
+            [disabled]="!canOperate"
+            appendTo="body"
+            [style]="{ minWidth: '16rem' }"
+          >
+            <ng-template #item let-stop>{{ stopLabel(stop) }}</ng-template>
+          </p-select>
+        </td>
+        <td>
+          <p-inputnumber
+            [(ngModel)]="row.minutesFromStart"
+            [min]="0"
+            [disabled]="!canOperate || i === 0"
+            inputStyleClass="narrow"
+          />
+        </td>
+        <td>
+          <p-inputnumber
+            [(ngModel)]="row.distanceFromStartKm"
+            [min]="0"
+            [maxFractionDigits]="1"
+            [disabled]="!canOperate || i === 0"
+            inputStyleClass="narrow"
+          />
+        </td>
+        <td>
+          <p-checkbox [(ngModel)]="row.allowsPickup" [binary]="true" [disabled]="!canOperate" />
+        </td>
+        <td>
+          <p-checkbox [(ngModel)]="row.allowsDrop" [binary]="true" [disabled]="!canOperate" />
+        </td>
+        <td class="actions">
+          @if (canOperate) {
+            <p-button
+              icon="pi pi-arrow-up"
+              [text]="true"
+              [disabled]="i === 0"
+              (onClick)="move(i, -1)"
+              [ariaLabel]="'common.moveUp' | translate"
+            />
+            <p-button
+              icon="pi pi-arrow-down"
+              [text]="true"
+              [disabled]="i === rows.length - 1"
+              (onClick)="move(i, 1)"
+              [ariaLabel]="'common.moveDown' | translate"
+            />
+            <p-button
+              icon="pi pi-plus"
+              [text]="true"
+              (onClick)="addRow(i + 1)"
+              [ariaLabel]="'routes.insertStop' | translate"
+            />
+            <p-button
+              icon="pi pi-trash"
+              [text]="true"
+              severity="danger"
+              [disabled]="rows.length <= 2"
+              (onClick)="removeRow(i)"
+              [ariaLabel]="'common.remove' | translate"
+            />
+          }
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</section>
+
+@if (canOperate) {
+  <div class="actions">
+    <p-button
+      icon="pi pi-check"
+      [label]="'common.save' | translate"
+      [loading]="saving()"
+      (onClick)="save()"
+    />
+  </div>
+}

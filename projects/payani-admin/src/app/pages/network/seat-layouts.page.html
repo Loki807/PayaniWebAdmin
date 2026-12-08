@@ -1,0 +1,207 @@
+<div class="page-header">
+  <h1>{{ 'nav.seatLayouts' | translate }}</h1>
+  @if (canOperate) {
+    <p-button icon="pi pi-plus" [label]="'layouts.add' | translate" (onClick)="newLayout()" />
+  }
+</div>
+
+<div class="layouts">
+  <ul class="layout-list">
+    @for (layout of layouts(); track layout.id) {
+      <li>
+        <button
+          type="button"
+          [class.active]="selected()?.id === layout.id"
+          (click)="selected.set(layout)"
+        >
+          <strong>{{ layout.name }}</strong>
+          <span class="muted"
+            >{{ vehicleTypeKey(layout.vehicleType) | translate }} ·
+            {{ 'layouts.seats' | translate: { count: layout.seatCount } }}</span
+          >
+        </button>
+      </li>
+    } @empty {
+      <li class="muted">{{ 'common.empty' | translate }}</li>
+    }
+  </ul>
+
+  @if (selected(); as layout) {
+    <section class="panel">
+      <div class="page-header">
+        <h2>{{ layout.name }}</h2>
+        @if (canOperate) {
+          <p-button
+            icon="pi pi-copy"
+            [label]="'layouts.copy' | translate"
+            [text]="true"
+            (onClick)="newLayout(layout)"
+          />
+        }
+      </div>
+      <p class="muted">
+        {{ layout.rows }} × {{ layout.columns }} · {{ 'layouts.decks' | translate }}:
+        {{ layout.decks }} · {{ 'layouts.seats' | translate: { count: layout.seatCount } }}
+      </p>
+      @for (deck of range(layout.decks); track deck) {
+        @if (layout.decks > 1) {
+          <h3>{{ 'layouts.deck' | translate }} {{ deck }}</h3>
+        }
+        <div
+          class="seat-grid"
+          [style.grid-template-columns]="'repeat(' + layout.columns + ', 2.75rem)'"
+        >
+          @for (row of range(layout.rows); track row) {
+            @for (column of range(layout.columns); track column) {
+              @let cell = savedCell(layout, deck, row, column);
+              <div
+                class="seat"
+                [class]="cell ? 'type-' + cell.seatType : 'empty'"
+                [class.ladies]="cell?.ladiesOnly"
+              >
+                {{ cell && isSeat(cell.seatType) ? cell.seatNumber : '' }}
+                @if (cell?.seatType === SeatType.Driver) {
+                  <i class="pi pi-user"></i>
+                }
+                @if (cell?.seatType === SeatType.Door) {
+                  <i class="pi pi-sign-out"></i>
+                }
+              </div>
+            }
+          }
+        </div>
+      }
+    </section>
+  }
+</div>
+
+<p-dialog
+  [header]="'layouts.add' | translate"
+  [(visible)]="dialog"
+  [modal]="true"
+  [style]="{ width: '56rem' }"
+  [maximizable]="true"
+>
+  <div class="grid-form">
+    <label
+      >{{ 'common.name' | translate }}<input pInputText [(ngModel)]="name" maxlength="80"
+    /></label>
+    <label
+      >{{ 'layouts.vehicleType' | translate }}
+      <p-select
+        [options]="vehicleOptions"
+        optionValue="value"
+        [(ngModel)]="vehicleType"
+        appendTo="body"
+      >
+        <ng-template #selectedItem let-option>{{ option.label | translate }}</ng-template>
+        <ng-template #item let-option>{{ option.label | translate }}</ng-template>
+      </p-select>
+    </label>
+    <label
+      >{{ 'layouts.rows' | translate
+      }}<p-inputnumber
+        [ngModel]="rows()"
+        (ngModelChange)="rows.set($event); resize()"
+        [min]="1"
+        [max]="20"
+        [showButtons]="true"
+    /></label>
+    <label
+      >{{ 'layouts.columns' | translate
+      }}<p-inputnumber
+        [ngModel]="columns()"
+        (ngModelChange)="columns.set($event); resize()"
+        [min]="1"
+        [max]="6"
+        [showButtons]="true"
+    /></label>
+    <label
+      >{{ 'layouts.decks' | translate
+      }}<p-inputnumber
+        [ngModel]="decks()"
+        (ngModelChange)="decks.set($event); resize()"
+        [min]="1"
+        [max]="2"
+        [showButtons]="true"
+    /></label>
+  </div>
+
+  <div class="toolbar">
+    <p-selectbutton
+      [options]="brushOptions"
+      optionValue="value"
+      [(ngModel)]="brush"
+      [allowEmpty]="false"
+    >
+      <ng-template #item let-option>{{ option.label | translate }}</ng-template>
+    </p-selectbutton>
+    <p-button
+      icon="pi pi-th-large"
+      [label]="'layouts.autoFill' | translate"
+      severity="secondary"
+      [text]="true"
+      (onClick)="autoFill()"
+    />
+    <span class="muted">{{ 'layouts.seats' | translate: { count: seatCount() } }}</span>
+  </div>
+  <p class="muted">{{ 'layouts.paintHint' | translate }}</p>
+
+  @for (deck of range(decks()); track deck) {
+    @if (decks() > 1) {
+      <h3>{{ 'layouts.deck' | translate }} {{ deck }}</h3>
+    }
+    <div
+      class="seat-grid editor"
+      [style.grid-template-columns]="'repeat(' + columns() + ', 3.5rem)'"
+    >
+      @for (row of range(rows()); track row) {
+        @for (column of range(columns()); track column) {
+          @let cell = cellAt(deck, row, column);
+          <div class="seat-edit">
+            <button
+              type="button"
+              class="seat"
+              [class]="cell ? 'type-' + cell.type : 'empty'"
+              [class.ladies]="cell?.ladiesOnly"
+              (click)="paint(deck, row, column)"
+            >
+              @if (cell?.type === SeatType.Driver) {
+                <i class="pi pi-user"></i>
+              } @else if (cell?.type === SeatType.Door) {
+                <i class="pi pi-sign-out"></i>
+              } @else if (cell && isSeat(cell.type)) {
+                {{ cell.label }}
+              }
+            </button>
+            @if (cell && isSeat(cell.type)) {
+              <input
+                class="label-input"
+                [(ngModel)]="cell.label"
+                maxlength="10"
+                [attr.aria-label]="'layouts.seatNumber' | translate"
+              />
+              <label class="flag" [title]="'layouts.ladiesOnly' | translate"
+                ><p-checkbox [(ngModel)]="cell.ladiesOnly" [binary]="true" size="small" /> ♀</label
+              >
+            }
+          </div>
+        }
+      }
+    </div>
+  }
+
+  <ng-template #footer>
+    <p-button
+      [label]="'common.cancel' | translate"
+      severity="secondary"
+      [text]="true"
+      (onClick)="dialog = false"
+    />
+    <p-button
+      [label]="'common.save' | translate"
+      [disabled]="!name || seatCount() === 0"
+      (onClick)="save()"
+    />
+  </ng-template>
+</p-dialog>
