@@ -95,6 +95,25 @@ export const routes: Routes = [
         ],
       },
       {
+        path: 'bookings',
+        canActivate: [roleGuard],
+        data: { roles: Can.admin },
+        loadComponent: () => import('./pages/bookings/bookings.page').then((m) => m.BookingsPage),
+      },
+      {
+        path: 'payments',
+        canActivate: [roleGuard],
+        data: { roles: Can.admin },
+        loadComponent: () => import('./pages/payments/payments.page').then((m) => m.PaymentsPage),
+      },
+      {
+        path: 'payment-settings',
+        canActivate: [roleGuard],
+        data: { roles: Can.admin },
+        loadComponent: () =>
+          import('./pages/payments/payment-settings.page').then((m) => m.PaymentSettingsPage),
+      },
+      {
         path: 'pricing',
         loadComponent: () => import('./pages/pricing/pricing.page').then((m) => m.PricingPage),
       },

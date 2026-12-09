@@ -1,0 +1,341 @@
+<div class="page-header">
+  <h1>{{ 'nav.bookings' | translate }}</h1>
+</div>
+
+@if (summary(); as today) {
+  <div class="stats">
+    <div class="stat" [class.attention]="today.pendingNow > 0">
+      <span class="value">{{ today.pendingNow }}</span>
+      <span class="label">{{ 'bookings.pendingNow' | translate }}</span>
+    </div>
+    <div class="stat">
+      <span class="value">{{ today.confirmedToday }}</span>
+      <span class="label">{{ 'bookings.confirmedToday' | translate }}</span>
+    </div>
+    <div class="stat">
+      <span class="value">{{ today.seatsSoldToday }}</span>
+      <span class="label">{{ 'bookings.seatsSoldToday' | translate }}</span>
+    </div>
+    <div class="stat">
+      <span class="value">{{ today.revenueToday | number: '1.0-0' }}</span>
+      <span class="label">{{
+        'bookings.revenueToday' | translate: { currency: today.currency }
+      }}</span>
+    </div>
+    <div class="stat">
+      <span class="value">{{ today.cancelledToday }}</span>
+      <span class="label">{{ 'bookings.cancelledToday' | translate }}</span>
+    </div>
+    <div class="stat">
+      <span class="value">{{ today.expiredToday }}</span>
+      <span class="label">{{ 'bookings.expiredToday' | translate }}</span>
+    </div>
+  </div>
+}
+
+<div class="toolbar">
+  <input
+    pInputText
+    [(ngModel)]="search"
+    (keyup.enter)="filter()"
+    [placeholder]="'bookings.searchPlaceholder' | translate"
+    class="search"
+  />
+  <p-button
+    icon="pi pi-search"
+    [text]="true"
+    (onClick)="filter()"
+    [ariaLabel]="'common.search' | translate"
+  />
+  <p-select
+    [options]="statusOptions"
+    optionValue="value"
+    [(ngModel)]="status"
+    (onChange)="filter()"
+    [showClear]="true"
+    [placeholder]="'common.status' | translate"
+  >
+    <ng-template #selectedItem let-option>{{ option.label | translate }}</ng-template>
+    <ng-template #item let-option>{{ option.label | translate }}</ng-template>
+  </p-select>
+  <p-select
+    [options]="stateOptions"
+    optionValue="value"
+    [(ngModel)]="paymentState"
+    (onChange)="filter()"
+    [showClear]="true"
+    [placeholder]="'bookings.payment' | translate"
+  >
+    <ng-template #selectedItem let-option>{{ option.label | translate }}</ng-template>
+    <ng-template #item let-option>{{ option.label | translate }}</ng-template>
+  </p-select>
+  <p-select
+    [options]="methodOptions"
+    optionValue="value"
+    [(ngModel)]="paymentMethod"
+    (onChange)="filter()"
+    [showClear]="true"
+    [placeholder]="'bookings.method' | translate"
+  >
+    <ng-template #selectedItem let-option>{{ option.label | translate }}</ng-template>
+    <ng-template #item let-option>{{ option.label | translate }}</ng-template>
+  </p-select>
+  <p-datepicker
+    [(ngModel)]="dates"
+    selectionMode="range"
+    [readonlyInput]="true"
+    dateFormat="yy-mm-dd"
+    (onSelect)="filter()"
+    [showIcon]="true"
+    [showButtonBar]="true"
+    (onClearClick)="filter()"
+    [placeholder]="'bookings.departureDates' | translate"
+  />
+</div>
+
+<p-table
+  [value]="bookings()"
+  [lazy]="true"
+  (onLazyLoad)="load($event)"
+  [loading]="loading()"
+  [paginator]="true"
+  [rows]="pageSize"
+  [first]="first"
+  [totalRecords]="total()"
+  [rowsPerPageOptions]="[25, 50, 100]"
+>
+  <ng-template #header>
+    <tr>
+      <th>{{ 'bookings.reference' | translate }}</th>
+      <th>{{ 'bookings.journey' | translate }}</th>
+      <th>{{ 'trips.departure' | translate }}</th>
+      <th>{{ 'bookings.contact' | translate }}</th>
+      <th>{{ 'trips.seats' | translate }}</th>
+      <th>{{ 'bookings.total' | translate }}</th>
+      <th>{{ 'common.status' | translate }}</th>
+      <th></th>
+    </tr>
+  </ng-template>
+  <ng-template #body let-booking>
+    <tr>
+      <td>
+        <strong>{{ booking.reference }}</strong>
+        <div class="muted">{{ booking.createdAt | date: 'd MMM, HH:mm' : timeZone }}</div>
+      </td>
+      <td>
+        {{ booking.fromStopName }} → {{ booking.toStopName }}
+        <div class="muted">{{ booking.routeName }} · {{ booking.operatorName }}</div>
+      </td>
+      <td>{{ booking.departureUtc | date: 'EEE d MMM, HH:mm' : timeZone }}</td>
+      <td>
+        {{ booking.contactName }}
+        <div class="muted">{{ booking.contactPhone }}</div>
+      </td>
+      <td>{{ booking.seatNumbers.join(', ') }}</td>
+      <td>
+        {{ booking.currency }} {{ booking.totalAmount | number: '1.2-2' }}
+        @if (booking.refundAmount > 0) {
+          <div class="muted">
+            {{ 'bookings.refunded' | translate }} {{ booking.refundAmount | number: '1.2-2' }}
+          </div>
+        }
+      </td>
+      <td>
+        <p-tag
+          [value]="statusKey(booking.status) | translate"
+          [severity]="statusSeverity(booking.status)"
+        />
+        <div>
+          <p-tag
+            [value]="stateKey(booking.paymentState) | translate"
+            [severity]="stateSeverity(booking.paymentState)"
+          />
+        </div>
+      </td>
+      <td class="actions">
+        <p-button
+          icon="pi pi-search"
+          [text]="true"
+          (onClick)="open(booking)"
+          [ariaLabel]="'common.view' | translate"
+        />
+      </td>
+    </tr>
+  </ng-template>
+  <ng-template #emptymessage
+    ><tr>
+      <td colspan="8" class="muted">{{ 'common.nothingFound' | translate }}</td>
+    </tr></ng-template
+  >
+</p-table>
+
+<p-dialog
+  [header]="'bookings.detail' | translate"
+  [(visible)]="detailOpen"
+  [modal]="true"
+  [style]="{ width: '56rem' }"
+>
+  @if (detail(); as booking) {
+    <div class="detail-head">
+      <h2>{{ booking.reference }}</h2>
+      <p-tag
+        [value]="statusKey(booking.status) | translate"
+        [severity]="statusSeverity(booking.status)"
+      />
+      <p-tag
+        [value]="stateKey(booking.paymentState) | translate"
+        [severity]="stateSeverity(booking.paymentState)"
+      />
+    </div>
+    <dl class="details">
+      <dt>{{ 'bookings.journey' | translate }}</dt>
+      <dd>
+        {{ booking.fromStopName }} → {{ booking.toStopName }}
+        <span class="muted">({{ booking.routeName }}, {{ booking.operatorName }})</span>
+      </dd>
+      <dt>{{ 'trips.departure' | translate }}</dt>
+      <dd>
+        {{ booking.departureUtc | date: 'EEEE d MMM y, HH:mm' : timeZone }}
+        @if (booking.arrivalUtc) {
+          → {{ booking.arrivalUtc | date: 'HH:mm' : timeZone }}
+        }
+      </dd>
+      @if (booking.pickupPointName || booking.dropPointName) {
+        <dt>{{ 'bookings.points' | translate }}</dt>
+        <dd>{{ booking.pickupPointName ?? '-' }} → {{ booking.dropPointName ?? '-' }}</dd>
+      }
+      <dt>{{ 'bookings.contact' | translate }}</dt>
+      <dd>
+        {{ booking.contactName }}, {{ booking.contactPhone }}
+        @if (booking.contactEmail) {
+          , {{ booking.contactEmail }}
+        }
+        @if (booking.isForSomeoneElse) {
+          <span class="muted">({{ 'bookings.forSomeoneElse' | translate }})</span>
+        }
+      </dd>
+      <dt>{{ 'bookings.method' | translate }}</dt>
+      <dd>{{ methodKey(booking.paymentMethod) | translate }}</dd>
+      <dt>{{ 'bookings.amounts' | translate }}</dt>
+      <dd>
+        {{ 'bookings.fares' | translate }} {{ booking.seatSubtotal | number: '1.2-2' }} +
+        {{ 'bookings.fee' | translate }} {{ booking.bookingFee | number: '1.2-2' }}
+        @if (booking.discountAmount > 0) {
+          − {{ booking.promoCode }} {{ booking.discountAmount | number: '1.2-2' }}
+        }
+        = <strong>{{ booking.currency }} {{ booking.totalAmount | number: '1.2-2' }}</strong>
+      </dd>
+      <dt>{{ 'bookings.refundRules' | translate }}</dt>
+      <dd>
+        @for (rule of booking.refundRules; track rule.minHoursBeforeDeparture; let last = $last) {
+          {{
+            'bookings.refundRule'
+              | translate: { hours: rule.minHoursBeforeDeparture, percent: rule.refundPercent }
+          }}{{ last ? '' : ' · ' }}
+        }
+      </dd>
+      <dt>{{ 'bookings.created' | translate }}</dt>
+      <dd>{{ booking.createdAt | date: 'd MMM y, HH:mm' : timeZone }}</dd>
+      @if (booking.cancelledAt) {
+        <dt>{{ 'bookings.cancelledAt' | translate }}</dt>
+        <dd>
+          {{ booking.cancelledAt | date: 'd MMM y, HH:mm' : timeZone }}:
+          {{ booking.cancellationReason }}
+          <div>
+            {{ 'bookings.refunded' | translate }} {{ booking.currency }}
+            {{ booking.refundAmount | number: '1.2-2' }}
+          </div>
+        </dd>
+      }
+    </dl>
+
+    <h3>{{ 'bookings.passengers' | translate }}</h3>
+    <p-table [value]="booking.passengers">
+      <ng-template #header>
+        <tr>
+          <th>{{ 'bookings.seat' | translate }}</th>
+          <th>{{ 'common.name' | translate }}</th>
+          <th>{{ 'common.phone' | translate }}</th>
+          <th>{{ 'bookings.ticket' | translate }}</th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-passenger>
+        <tr>
+          <td>{{ passenger.seatNumber }}</td>
+          <td>{{ passenger.fullName }}</td>
+          <td>{{ passenger.phoneNumber }}</td>
+          <td>
+            @if (passenger.ticket) {
+              <code>{{ passenger.ticket.code }}</code>
+              @if (passenger.ticket.isVoid) {
+                <p-tag [value]="'bookings.void' | translate" severity="danger" />
+              } @else if (passenger.ticket.scannedAt) {
+                <p-tag [value]="'bookings.scanned' | translate" severity="success" />
+              }
+            } @else {
+              <span class="muted">{{ 'bookings.noTicket' | translate }}</span>
+            }
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+
+    <ng-template #footer>
+      @if (canCollect(booking)) {
+        <p-button
+          icon="pi pi-wallet"
+          [label]="'bookings.collectCash' | translate"
+          severity="secondary"
+          [loading]="busy()"
+          (onClick)="collectCash()"
+        />
+      }
+      @if (canCancel(booking)) {
+        <p-button
+          icon="pi pi-times-circle"
+          [label]="'bookings.cancel' | translate"
+          severity="danger"
+          (onClick)="askCancel()"
+        />
+      }
+    </ng-template>
+  } @else {
+    <p class="muted">{{ 'common.loading' | translate }}</p>
+  }
+</p-dialog>
+
+<p-dialog
+  [header]="'bookings.cancel' | translate"
+  [(visible)]="cancelOpen"
+  [modal]="true"
+  [style]="{ width: '30rem' }"
+>
+  <div class="grid-form">
+    <label class="wide"
+      >{{ 'bookings.cancelReason' | translate }}
+      <textarea pTextarea rows="3" [(ngModel)]="cancelReason" maxlength="300"></textarea>
+    </label>
+    <label class="wide checkbox">
+      <p-checkbox [(ngModel)]="fullRefund" [binary]="true" />
+      <span>{{ 'bookings.fullRefund' | translate }}</span>
+    </label>
+    <p class="muted wide">
+      {{ (fullRefund ? 'bookings.fullRefundHelp' : 'bookings.policyRefundHelp') | translate }}
+    </p>
+  </div>
+  <ng-template #footer>
+    <p-button
+      [label]="'common.cancel' | translate"
+      severity="secondary"
+      [text]="true"
+      (onClick)="cancelOpen = false"
+    />
+    <p-button
+      [label]="'bookings.cancel' | translate"
+      severity="danger"
+      [disabled]="cancelReason.trim().length < 3"
+      [loading]="busy()"
+      (onClick)="cancel()"
+    />
+  </ng-template>
+</p-dialog>

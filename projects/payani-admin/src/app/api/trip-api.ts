@@ -3673,6 +3673,87 @@ export class TripApi {
         }
         return _observableOf(null as any);
     }
+
+    /**
+     * Price, sellable seats, pickup and drop points and refund rules for part of a trip (used by Booking Service)
+     * @param fromStopId (optional) 
+     * @param toStopId (optional) 
+     * @param lang (optional) 
+     * @return OK
+     */
+    getTripsByTripIdQuote(tripId: string, fromStopId?: string | undefined, toStopId?: string | undefined, lang?: string | undefined): Observable<TripSegmentQuote> {
+        let url_ = this.baseUrl + "/api/trip/trips/{tripId}/quote?";
+        if (tripId === undefined || tripId === null)
+            throw new globalThis.Error("The parameter 'tripId' must be defined.");
+        url_ = url_.replace("{tripId}", encodeURIComponent("" + tripId));
+        if (fromStopId === null)
+            throw new globalThis.Error("The parameter 'fromStopId' cannot be null.");
+        else if (fromStopId !== undefined)
+            url_ += "fromStopId=" + encodeURIComponent("" + fromStopId) + "&";
+        if (toStopId === null)
+            throw new globalThis.Error("The parameter 'toStopId' cannot be null.");
+        else if (toStopId !== undefined)
+            url_ += "toStopId=" + encodeURIComponent("" + toStopId) + "&";
+        if (lang === null)
+            throw new globalThis.Error("The parameter 'lang' cannot be null.");
+        else if (lang !== undefined)
+            url_ += "lang=" + encodeURIComponent("" + lang) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGetTripsByTripIdQuote(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGetTripsByTripIdQuote(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<TripSegmentQuote>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<TripSegmentQuote>;
+        }));
+    }
+
+    protected processGetTripsByTripIdQuote(response: HttpResponseBase): Observable<TripSegmentQuote> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as TripSegmentQuote;
+            return _observableOf(result200);
+            }));
+        } else if (status === 404) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result404: any = null;
+            result404 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as ProblemDetails;
+            return throwException("Not Found", status, _responseText, _headers, result404);
+            }));
+        } else if (status === 422) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result422: any = null;
+            result422 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as ProblemDetails;
+            return throwException("Unprocessable Content", status, _responseText, _headers, result422);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
 }
 
 export interface AdminPickupPointResponse {
@@ -3980,6 +4061,29 @@ export interface ProblemDetails {
     [key: string]: any;
 }
 
+export interface QuotePoint {
+    id: string;
+    name: string;
+    landmark?: string | undefined;
+}
+
+export interface QuoteRefundRule {
+    minHoursBeforeDeparture: number;
+    refundPercent: number;
+}
+
+export interface QuoteSeat {
+    seatNumber: string;
+    ladiesOnly: boolean;
+}
+
+export interface QuoteStop {
+    stopId: string;
+    code: string;
+    name: string;
+    points: QuotePoint[];
+}
+
 export interface ReasonRequest {
     reason: string;
 }
@@ -4222,6 +4326,28 @@ export interface TripSearchResult {
     bookingFeePerSeat: number;
     currency: string;
     totalSeats: number;
+}
+
+export interface TripSegmentQuote {
+    tripId: string;
+    routeId: string;
+    routeName: string;
+    ownerId: string;
+    operatorName: string;
+    tripType: TripType;
+    vehicleType: VehicleType;
+    isBookable: boolean;
+    from: QuoteStop;
+    to: QuoteStop;
+    tripDepartureUtc: string;
+    departureUtc: string;
+    arrivalUtc: string;
+    fare: number;
+    bookingFeePerSeat: number;
+    currency: string;
+    totalSeats: number;
+    seats: QuoteSeat[];
+    refundRules: QuoteRefundRule[];
 }
 
 export enum TripStatus {

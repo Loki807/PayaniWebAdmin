@@ -11,7 +11,7 @@
     "pretest": "node scripts/write-license.mjs",
     "test": "ng test payani-admin --watch=false",
     "lint:format": "prettier --check \"projects/**/*.{ts,html,scss,json}\"",
-    "api:generate": "nswag run nswag/identity.nswag && nswag run nswag/fleet.nswag && nswag run nswag/trip.nswag",
+    "api:generate": "nswag run nswag/identity.nswag && nswag run nswag/fleet.nswag && nswag run nswag/trip.nswag && nswag run nswag/booking.nswag && nswag run nswag/payment.nswag",
     "api:download": "node scripts/download-openapi.mjs",
     "i18n:generate": "python3 scripts/i18n-source.py",
     "i18n:check": "node scripts/check-i18n.mjs"

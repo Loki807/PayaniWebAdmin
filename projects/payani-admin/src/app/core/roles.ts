@@ -23,6 +23,8 @@ export const Can = {
   operate: [Roles.SuperAdmin, Roles.Operations] as readonly AdminRole[],
   /** Change prices, fees and refund policies. */
   price: [Roles.SuperAdmin, Roles.Finance] as readonly AdminRole[],
+  /** Payment settings, commission, refund retries, cash collected. */
+  finance: [Roles.SuperAdmin, Roles.Finance] as readonly AdminRole[],
   /** Any admin. */
   admin: AllAdminRoles,
   /** Give or take admin roles, read the audit log. */
