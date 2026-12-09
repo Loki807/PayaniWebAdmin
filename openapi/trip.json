@@ -2492,6 +2492,81 @@
           }
         }
       }
+    },
+    "/api/trip/trips/{tripId}/quote": {
+      "get": {
+        "tags": [
+          "Search"
+        ],
+        "summary": "Price, sellable seats, pickup and drop points and refund rules for part of a trip (used by Booking Service)",
+        "operationId": "getTripsByTripIdQuote",
+        "parameters": [
+          {
+            "name": "tripId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "fromStopId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "toStopId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripSegmentQuote"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3220,7 +3295,7 @@
             }
           }
         },
-        "additionalProperties": { }
+        "additionalProperties": {}
       },
       "NameRequest": {
         "required": [
@@ -3660,7 +3735,90 @@
             "nullable": true
           }
         },
-        "additionalProperties": { }
+        "additionalProperties": {}
+      },
+      "QuotePoint": {
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "landmark": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "QuoteRefundRule": {
+        "required": [
+          "minHoursBeforeDeparture",
+          "refundPercent"
+        ],
+        "type": "object",
+        "properties": {
+          "minHoursBeforeDeparture": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "refundPercent": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false
+      },
+      "QuoteSeat": {
+        "required": [
+          "ladiesOnly",
+          "seatNumber"
+        ],
+        "type": "object",
+        "properties": {
+          "seatNumber": {
+            "type": "string"
+          },
+          "ladiesOnly": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "QuoteStop": {
+        "required": [
+          "code",
+          "name",
+          "points",
+          "stopId"
+        ],
+        "type": "object",
+        "properties": {
+          "stopId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuotePoint"
+            }
+          }
+        },
+        "additionalProperties": false
       },
       "ReasonRequest": {
         "required": [
@@ -4638,6 +4796,105 @@
         },
         "additionalProperties": false
       },
+      "TripSegmentQuote": {
+        "required": [
+          "arrivalUtc",
+          "bookingFeePerSeat",
+          "currency",
+          "departureUtc",
+          "fare",
+          "from",
+          "isBookable",
+          "operatorName",
+          "ownerId",
+          "refundRules",
+          "routeId",
+          "routeName",
+          "seats",
+          "to",
+          "totalSeats",
+          "tripDepartureUtc",
+          "tripId",
+          "tripType",
+          "vehicleType"
+        ],
+        "type": "object",
+        "properties": {
+          "tripId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "routeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "routeName": {
+            "type": "string"
+          },
+          "ownerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "operatorName": {
+            "type": "string"
+          },
+          "tripType": {
+            "$ref": "#/components/schemas/TripType"
+          },
+          "vehicleType": {
+            "$ref": "#/components/schemas/VehicleType"
+          },
+          "isBookable": {
+            "type": "boolean"
+          },
+          "from": {
+            "$ref": "#/components/schemas/QuoteStop"
+          },
+          "to": {
+            "$ref": "#/components/schemas/QuoteStop"
+          },
+          "tripDepartureUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "departureUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "arrivalUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "fare": {
+            "type": "number",
+            "format": "double"
+          },
+          "bookingFeePerSeat": {
+            "type": "number",
+            "format": "double"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "totalSeats": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "seats": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuoteSeat"
+            }
+          },
+          "refundRules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuoteRefundRule"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
       "TripStatus": {
         "enum": [
           1,
@@ -4837,7 +5094,7 @@
   },
   "security": [
     {
-      "Bearer": [ ]
+      "Bearer": []
     }
   ],
   "tags": [

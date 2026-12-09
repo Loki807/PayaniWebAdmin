@@ -4,7 +4,30 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const root = 'projects/payani-admin';
-const namespaces = ['app', 'auth', 'nav', 'common', 'dashboard', 'documents', 'review', 'owner', 'vehicle', 'driver', 'stops', 'routes', 'layouts', 'schedules', 'trips', 'transfers', 'pricing', 'users', 'roles', 'audit', 'errors', 'enums'];
+const namespaces = [
+  'app',
+  'auth',
+  'nav',
+  'common',
+  'dashboard',
+  'documents',
+  'review',
+  'owner',
+  'vehicle',
+  'driver',
+  'stops',
+  'routes',
+  'layouts',
+  'schedules',
+  'trips',
+  'transfers',
+  'pricing',
+  'users',
+  'roles',
+  'audit',
+  'errors',
+  'enums',
+];
 const keyPattern = new RegExp(`['\`]((?:${namespaces.join('|')})(?:\\.[A-Za-z0-9]+)+)['\`]`, 'g');
 
 function files(dir) {
@@ -20,7 +43,10 @@ for (const file of files(join(root, 'src/app'))) {
   for (const match of readFileSync(file, 'utf8').matchAll(keyPattern)) used.add(match[1]);
 }
 
-const lookup = (tree, key) => key.split('.').reduce((node, part) => (node && typeof node === 'object' ? node[part] : undefined), tree);
+const lookup = (tree, key) =>
+  key
+    .split('.')
+    .reduce((node, part) => (node && typeof node === 'object' ? node[part] : undefined), tree);
 let missing = 0;
 for (const lang of ['en', 'ta', 'si']) {
   const tree = JSON.parse(readFileSync(join(root, 'public/i18n', `${lang}.json`), 'utf8'));

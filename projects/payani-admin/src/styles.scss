@@ -118,3 +118,29 @@ h2 {
   flex-wrap: wrap;
   gap: 0.5rem;
 }
+
+.toolbar .search {
+  min-width: 18rem;
+}
+
+.detail-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+
+  h2 {
+    margin: 0 0.5rem 0 0;
+  }
+}
+
+.grid-form label.checkbox,
+.grid-form label.switch {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.error {
+  color: var(--p-red-600);
+}

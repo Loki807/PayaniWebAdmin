@@ -82,6 +82,19 @@ const groups: NavGroup[] = [
     ],
   },
   {
+    label: 'nav.sales',
+    items: [
+      { label: 'nav.bookings', icon: 'pi pi-book', link: '/bookings', roles: Can.admin },
+      { label: 'nav.payments', icon: 'pi pi-credit-card', link: '/payments', roles: Can.admin },
+      {
+        label: 'nav.paymentSettings',
+        icon: 'pi pi-sliders-h',
+        link: '/payment-settings',
+        roles: Can.admin,
+      },
+    ],
+  },
+  {
     label: 'nav.administration',
     items: [
       { label: 'nav.users', icon: 'pi pi-users', link: '/users', roles: Can.review },

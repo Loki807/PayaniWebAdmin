@@ -1,0 +1,331 @@
+<div class="page-header">
+  <h1>{{ 'nav.payments' | translate }}</h1>
+</div>
+
+@if (summary(); as today) {
+  <div class="stats">
+    <div class="stat">
+      <span class="value">{{ today.collectedToday | number: '1.0-0' }}</span>
+      <span class="label">{{
+        'payments.collectedToday' | translate: { currency: today.currency }
+      }}</span>
+    </div>
+    <div class="stat">
+      <span class="value">{{ today.paymentsToday }}</span>
+      <span class="label">{{ 'payments.paymentsToday' | translate }}</span>
+    </div>
+    <div class="stat">
+      <span class="value">{{ today.failedToday }}</span>
+      <span class="label">{{ 'payments.failedToday' | translate }}</span>
+    </div>
+    <div class="stat">
+      <span class="value">{{ today.commissionToday | number: '1.0-0' }}</span>
+      <span class="label">{{
+        'payments.commissionToday' | translate: { currency: today.currency }
+      }}</span>
+    </div>
+    <div class="stat">
+      <span class="value">{{ today.refundedToday | number: '1.0-0' }}</span>
+      <span class="label">{{
+        'payments.refundedToday' | translate: { currency: today.currency }
+      }}</span>
+    </div>
+    <div class="stat" [class.attention]="today.refundsFailed > 0">
+      <span class="value">{{ today.refundsWaiting }} / {{ today.refundsFailed }}</span>
+      <span class="label">{{ 'payments.refundsWaitingFailed' | translate }}</span>
+    </div>
+  </div>
+}
+
+<p-tabs value="payments">
+  <p-tablist>
+    <p-tab value="payments">{{ 'payments.payments' | translate }}</p-tab>
+    <p-tab value="refunds">{{ 'payments.refunds' | translate }}</p-tab>
+  </p-tablist>
+  <p-tabpanels>
+    <p-tabpanel value="payments">
+      <div class="toolbar">
+        <input
+          pInputText
+          [(ngModel)]="search"
+          (keyup.enter)="filterPayments()"
+          [placeholder]="'payments.searchPlaceholder' | translate"
+          class="search"
+        />
+        <p-button
+          icon="pi pi-search"
+          [text]="true"
+          (onClick)="filterPayments()"
+          [ariaLabel]="'common.search' | translate"
+        />
+        <p-select
+          [options]="paymentStatusOptions"
+          optionValue="value"
+          [(ngModel)]="paymentStatus"
+          (onChange)="filterPayments()"
+          [showClear]="true"
+          [placeholder]="'common.status' | translate"
+        >
+          <ng-template #selectedItem let-option>{{ option.label | translate }}</ng-template>
+          <ng-template #item let-option>{{ option.label | translate }}</ng-template>
+        </p-select>
+        <p-datepicker
+          [(ngModel)]="dates"
+          selectionMode="range"
+          [readonlyInput]="true"
+          dateFormat="yy-mm-dd"
+          (onSelect)="filterPayments()"
+          [showIcon]="true"
+          [showButtonBar]="true"
+          (onClearClick)="filterPayments()"
+          [placeholder]="'payments.dates' | translate"
+        />
+      </div>
+
+      <p-table
+        [value]="payments()"
+        [lazy]="true"
+        (onLazyLoad)="loadPayments($event)"
+        [loading]="paymentsLoading()"
+        [paginator]="true"
+        [rows]="paymentRows"
+        [first]="paymentFirst"
+        [totalRecords]="paymentTotal()"
+        [rowsPerPageOptions]="[25, 50, 100]"
+      >
+        <ng-template #header>
+          <tr>
+            <th>{{ 'payments.started' | translate }}</th>
+            <th>{{ 'bookings.reference' | translate }}</th>
+            <th>{{ 'payments.order' | translate }}</th>
+            <th>{{ 'payments.amount' | translate }}</th>
+            <th>{{ 'payments.card' | translate }}</th>
+            <th>{{ 'common.status' | translate }}</th>
+            <th></th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-payment>
+          <tr>
+            <td>{{ payment.createdAt | date: 'd MMM, HH:mm' : timeZone }}</td>
+            <td>
+              <strong>{{ payment.bookingReference }}</strong>
+            </td>
+            <td>
+              {{ payment.orderId }}
+              @if (payment.providerPaymentId) {
+                <div class="muted">PayHere {{ payment.providerPaymentId }}</div>
+              }
+            </td>
+            <td>
+              {{ payment.currency }} {{ payment.amount | number: '1.2-2' }}
+              @if (payment.refundedAmount > 0) {
+                <div class="muted">
+                  {{ 'bookings.refunded' | translate }}
+                  {{ payment.refundedAmount | number: '1.2-2' }}
+                </div>
+              }
+            </td>
+            <td>
+              {{ payment.providerMethod ?? '' }}
+              <div class="muted">{{ payment.cardMasked ?? '' }}</div>
+            </td>
+            <td>
+              <p-tag
+                [value]="paymentKey(payment.status) | translate"
+                [severity]="paymentSeverity(payment.status)"
+              />
+              @if (payment.statusMessage) {
+                <div class="muted">{{ payment.statusMessage }}</div>
+              }
+            </td>
+            <td class="actions">
+              <p-button
+                icon="pi pi-search"
+                [text]="true"
+                (onClick)="open(payment.id)"
+                [ariaLabel]="'common.view' | translate"
+              />
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template #emptymessage
+          ><tr>
+            <td colspan="7" class="muted">{{ 'common.nothingFound' | translate }}</td>
+          </tr></ng-template
+        >
+      </p-table>
+    </p-tabpanel>
+
+    <p-tabpanel value="refunds">
+      <div class="toolbar">
+        <p-select
+          [options]="refundStatusOptions"
+          optionValue="value"
+          [(ngModel)]="refundStatus"
+          (onChange)="filterRefunds()"
+          [showClear]="true"
+          [placeholder]="'common.status' | translate"
+        >
+          <ng-template #selectedItem let-option>{{ option.label | translate }}</ng-template>
+          <ng-template #item let-option>{{ option.label | translate }}</ng-template>
+        </p-select>
+      </div>
+
+      <p-table
+        [value]="refunds()"
+        [lazy]="true"
+        (onLazyLoad)="loadRefunds($event)"
+        [loading]="refundsLoading()"
+        [paginator]="true"
+        [rows]="refundRows"
+        [first]="refundFirst"
+        [totalRecords]="refundTotal()"
+        [rowsPerPageOptions]="[25, 50, 100]"
+      >
+        <ng-template #header>
+          <tr>
+            <th>{{ 'payments.requested' | translate }}</th>
+            <th>{{ 'bookings.reference' | translate }}</th>
+            <th>{{ 'payments.amount' | translate }}</th>
+            <th>{{ 'payments.reason' | translate }}</th>
+            <th>{{ 'common.status' | translate }}</th>
+            <th></th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-refund>
+          <tr>
+            <td>{{ refund.createdAt | date: 'd MMM, HH:mm' : timeZone }}</td>
+            <td>
+              <strong>{{ refund.bookingReference }}</strong>
+            </td>
+            <td>{{ refund.currency }} {{ refund.amount | number: '1.2-2' }}</td>
+            <td>{{ refund.reason }}</td>
+            <td>
+              <p-tag
+                [value]="refundKey(refund.status) | translate"
+                [severity]="refundSeverity(refund.status)"
+              />
+              <div class="muted">
+                {{ 'payments.attempts' | translate: { count: refund.attempts } }}
+                @if (refund.providerRefundId) {
+                  · {{ refund.providerRefundId }}
+                }
+              </div>
+              @if (refund.failureReason) {
+                <div class="muted">{{ refund.failureReason }}</div>
+              }
+            </td>
+            <td class="actions">
+              <p-button
+                icon="pi pi-search"
+                [text]="true"
+                (onClick)="open(refund.paymentId)"
+                [ariaLabel]="'common.view' | translate"
+              />
+              @if (canFinance && refund.status === failed) {
+                <p-button
+                  icon="pi pi-refresh"
+                  [text]="true"
+                  [loading]="retrying() === refund.id"
+                  (onClick)="retry(refund)"
+                  [ariaLabel]="'payments.retry' | translate"
+                />
+              }
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template #emptymessage
+          ><tr>
+            <td colspan="6" class="muted">{{ 'common.nothingFound' | translate }}</td>
+          </tr></ng-template
+        >
+      </p-table>
+    </p-tabpanel>
+  </p-tabpanels>
+</p-tabs>
+
+<p-dialog
+  [header]="'payments.detail' | translate"
+  [(visible)]="detailOpen"
+  [modal]="true"
+  [style]="{ width: '52rem' }"
+>
+  @if (detail(); as item) {
+    <dl class="details">
+      <dt>{{ 'bookings.reference' | translate }}</dt>
+      <dd>{{ item.payment.bookingReference }}</dd>
+      <dt>{{ 'payments.order' | translate }}</dt>
+      <dd>{{ item.payment.orderId }}</dd>
+      <dt>{{ 'bookings.method' | translate }}</dt>
+      <dd>{{ methodKey(item.payment.method) | translate }}</dd>
+      <dt>{{ 'payments.amount' | translate }}</dt>
+      <dd>{{ item.payment.currency }} {{ item.payment.amount | number: '1.2-2' }}</dd>
+      <dt>{{ 'common.status' | translate }}</dt>
+      <dd>
+        <p-tag
+          [value]="paymentKey(item.payment.status) | translate"
+          [severity]="paymentSeverity(item.payment.status)"
+        />
+        {{ item.payment.statusMessage ?? '' }}
+      </dd>
+      @if (item.payment.completedAt) {
+        <dt>{{ 'payments.completed' | translate }}</dt>
+        <dd>{{ item.payment.completedAt | date: 'd MMM y, HH:mm:ss' : timeZone }}</dd>
+      }
+    </dl>
+
+    <h3>{{ 'payments.notifications' | translate }}</h3>
+    <p-table [value]="item.notifications">
+      <ng-template #header>
+        <tr>
+          <th>{{ 'payments.received' | translate }}</th>
+          <th>{{ 'payments.statusCode' | translate }}</th>
+          <th>PayHere</th>
+          <th>{{ 'payments.amount' | translate }}</th>
+          <th>{{ 'payments.result' | translate }}</th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-note>
+        <tr>
+          <td>{{ note.receivedAt | date: 'd MMM, HH:mm:ss' : timeZone }}</td>
+          <td>{{ note.statusCode }}</td>
+          <td>{{ note.providerPaymentId ?? '' }}</td>
+          <td>{{ note.amount ?? '' }}</td>
+          <td>
+            @if (note.processingError) {
+              <p-tag [value]="note.processingError" severity="danger" />
+            } @else {
+              <p-tag [value]="'payments.applied' | translate" severity="success" />
+            }
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template #emptymessage
+        ><tr>
+          <td colspan="5" class="muted">{{ 'payments.noNotifications' | translate }}</td>
+        </tr></ng-template
+      >
+    </p-table>
+
+    @if (item.refunds.length > 0) {
+      <h3>{{ 'payments.refunds' | translate }}</h3>
+      <p-table [value]="item.refunds">
+        <ng-template #body let-refund>
+          <tr>
+            <td>{{ refund.createdAt | date: 'd MMM, HH:mm' : timeZone }}</td>
+            <td>{{ refund.currency }} {{ refund.amount | number: '1.2-2' }}</td>
+            <td>{{ refund.reason }}</td>
+            <td>
+              <p-tag
+                [value]="refundKey(refund.status) | translate"
+                [severity]="refundSeverity(refund.status)"
+              />
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    }
+  } @else {
+    <p class="muted">{{ 'common.loading' | translate }}</p>
+  }
+</p-dialog>

@@ -1,12 +1,14 @@
 // Downloads the OpenAPI documents of the running services into openapi/, ready for `npm run api:generate`.
 // Start the backend first (Aspire AppHost, or `dotnet run` per service in Development).
-// Override the service addresses with IDENTITY_URL, FLEET_URL and TRIP_URL.
+// Override the service addresses with IDENTITY_URL, FLEET_URL, TRIP_URL, BOOKING_URL and PAYMENT_URL.
 import { writeFile } from 'node:fs/promises';
 
 const services = {
   identity: process.env.IDENTITY_URL ?? 'http://localhost:5101',
   fleet: process.env.FLEET_URL ?? 'http://localhost:5102',
   trip: process.env.TRIP_URL ?? 'http://localhost:5103',
+  booking: process.env.BOOKING_URL ?? 'http://localhost:5104',
+  payment: process.env.PAYMENT_URL ?? 'http://localhost:5105',
 };
 
 let failed = false;
@@ -23,7 +25,9 @@ for (const [name, baseUrl] of Object.entries(services)) {
     console.log(`openapi/${name}.json ← ${url}`);
   } catch (error) {
     failed = true;
-    console.error(`${name}: could not read ${url} (${error.message}). Is the service running in Development?`);
+    console.error(
+      `${name}: could not read ${url} (${error.message}). Is the service running in Development?`,
+    );
   }
 }
 

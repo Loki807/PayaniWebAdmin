@@ -1,0 +1,219 @@
+<div class="page-header">
+  <h1>{{ 'nav.paymentSettings' | translate }}</h1>
+</div>
+
+<section class="panel">
+  <h2>{{ 'paymentSettings.methods' | translate }}</h2>
+  @if (settings(); as current) {
+    <div class="grid-form">
+      <label class="switch"
+        ><p-toggleswitch [(ngModel)]="payHereEnabled" [disabled]="!canEdit" />
+        <span>{{ 'paymentSettings.payHere' | translate }}</span></label
+      >
+      <label class="switch"
+        ><p-toggleswitch [(ngModel)]="cashEnabled" [disabled]="!canEdit" />
+        <span>{{ 'paymentSettings.cash' | translate }}</span></label
+      >
+      <label
+        >{{ 'paymentSettings.cashLimit' | translate }}
+        <p-inputnumber
+          [(ngModel)]="cashLimit"
+          mode="currency"
+          currency="LKR"
+          locale="en-LK"
+          [min]="0"
+          [max]="1000000"
+          [disabled]="!canEdit || !cashEnabled"
+        />
+      </label>
+    </div>
+    <p class="muted">
+      {{ 'paymentSettings.help' | translate }}
+      {{ 'paymentSettings.mode' | translate: { mode: current.payHereMode } }}
+      ·
+      {{ 'paymentSettings.updated' | translate }}
+      {{ current.updatedAt | date: 'd MMM y, HH:mm' : '+0530' }}
+    </p>
+    @if (!cashEnabled && !payHereEnabled) {
+      <p class="error">{{ 'paymentSettings.oneMethod' | translate }}</p>
+    }
+    @if (canEdit) {
+      <p-button
+        icon="pi pi-save"
+        [label]="'common.save' | translate"
+        [loading]="saving()"
+        [disabled]="!cashEnabled && !payHereEnabled"
+        (onClick)="save()"
+      />
+    }
+  } @else {
+    <p class="muted">{{ 'common.loading' | translate }}</p>
+  }
+</section>
+
+<section class="panel">
+  <div class="page-header">
+    <h2>{{ 'paymentSettings.commission' | translate }}</h2>
+    @if (canEdit) {
+      <p-button
+        icon="pi pi-plus"
+        [label]="'paymentSettings.addRate' | translate"
+        (onClick)="openRate()"
+      />
+    }
+  </div>
+  <p class="muted">{{ 'paymentSettings.commissionHelp' | translate }}</p>
+  <p-table [value]="rates()">
+    <ng-template #header>
+      <tr>
+        <th>{{ 'paymentSettings.percent' | translate }}</th>
+        <th>{{ 'paymentSettings.appliesTo' | translate }}</th>
+        <th>{{ 'paymentSettings.from' | translate }}</th>
+        <th>{{ 'paymentSettings.to' | translate }}</th>
+        <th>{{ 'paymentSettings.notes' | translate }}</th>
+        <th></th>
+      </tr>
+    </ng-template>
+    <ng-template #body let-rate>
+      <tr>
+        <td>
+          <strong>{{ rate.percent | number: '1.0-2' }}%</strong>
+          @if (rate.isCurrent) {
+            <p-tag [value]="'paymentSettings.current' | translate" severity="success" />
+          }
+        </td>
+        <td>
+          {{
+            rate.ownerId ? operatorName(rate.ownerId) : ('paymentSettings.allOperators' | translate)
+          }}
+          <div class="muted">{{ tripTypeKey(rate.tripType) | translate }}</div>
+        </td>
+        <td>{{ rate.effectiveFrom }}</td>
+        <td>{{ rate.effectiveTo ?? '—' }}</td>
+        <td>{{ rate.notes ?? '' }}</td>
+        <td class="actions">
+          @if (canEdit && !rate.effectiveTo) {
+            <p-button
+              icon="pi pi-stop-circle"
+              [text]="true"
+              severity="danger"
+              (onClick)="askEnd(rate)"
+              [ariaLabel]="'paymentSettings.endRate' | translate"
+            />
+          }
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template #emptymessage
+      ><tr>
+        <td colspan="6" class="muted">{{ 'common.empty' | translate }}</td>
+      </tr></ng-template
+    >
+  </p-table>
+</section>
+
+<p-dialog
+  [header]="'paymentSettings.addRate' | translate"
+  [(visible)]="rateOpen"
+  [modal]="true"
+  [focusOnShow]="false"
+  [style]="{ width: '34rem' }"
+>
+  <div class="grid-form">
+    <label
+      >{{ 'paymentSettings.percent' | translate }}
+      <p-inputnumber
+        [(ngModel)]="rate.percent"
+        [min]="0"
+        [max]="50"
+        [maxFractionDigits]="2"
+        suffix=" %"
+      />
+    </label>
+    <label
+      >{{ 'paymentSettings.from' | translate }}
+      <p-datepicker
+        [(ngModel)]="rate.effectiveFrom"
+        dateFormat="yy-mm-dd"
+        [readonlyInput]="true"
+        appendTo="body"
+      />
+    </label>
+    <label
+      >{{ 'common.operator' | translate }}
+      <p-select
+        [options]="lookups.operators()"
+        optionLabel="businessName"
+        optionValue="ownerId"
+        [(ngModel)]="rate.ownerId"
+        [showClear]="true"
+        [filter]="true"
+        [placeholder]="'paymentSettings.allOperators' | translate"
+        appendTo="body"
+      />
+    </label>
+    <label
+      >{{ 'pricing.tripType' | translate }}
+      <p-select
+        [options]="tripTypeOptions"
+        optionValue="value"
+        [(ngModel)]="rate.tripType"
+        [showClear]="true"
+        [placeholder]="'common.allTripTypes' | translate"
+        appendTo="body"
+      >
+        <ng-template #selectedItem let-option>{{ option.label | translate }}</ng-template>
+        <ng-template #item let-option>{{ option.label | translate }}</ng-template>
+      </p-select>
+    </label>
+    <label class="wide"
+      >{{ 'paymentSettings.notes' | translate }}
+      <input pInputText [(ngModel)]="rate.notes" maxlength="300" />
+    </label>
+  </div>
+  <ng-template #footer>
+    <p-button
+      [label]="'common.cancel' | translate"
+      severity="secondary"
+      [text]="true"
+      (onClick)="rateOpen = false"
+    />
+    <p-button
+      [label]="'common.save' | translate"
+      [loading]="saving()"
+      [disabled]="rate.percent === null"
+      (onClick)="addRate()"
+    />
+  </ng-template>
+</p-dialog>
+
+<p-dialog
+  [header]="'paymentSettings.endRate' | translate"
+  [(visible)]="endOpen"
+  [modal]="true"
+  [focusOnShow]="false"
+  [style]="{ width: '26rem' }"
+>
+  <label class="grid-form"
+    >{{ 'paymentSettings.lastDay' | translate }}
+    <p-datepicker
+      [(ngModel)]="endDay"
+      dateFormat="yy-mm-dd"
+      [readonlyInput]="true"
+      appendTo="body"
+    />
+  </label>
+  <ng-template #footer>
+    <p-button
+      [label]="'common.cancel' | translate"
+      severity="secondary"
+      [text]="true"
+      (onClick)="endOpen = false"
+    />
+    <p-button
+      [label]="'paymentSettings.endRate' | translate"
+      severity="danger"
+      (onClick)="endRate()"
+    />
+  </ng-template>
+</p-dialog>

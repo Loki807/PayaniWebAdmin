@@ -1,4 +1,6 @@
+import { BookingStatus, PaymentMethod, PaymentState } from '../api/booking-api';
 import { ReviewStatus, DocumentStatus, DocumentType } from '../api/fleet-api';
+import { LedgerEntryType, PaymentStatus, RefundStatus } from '../api/payment-api';
 import {
   TripStatus,
   TripType,
@@ -77,6 +79,70 @@ export function daysKeys(days: DaysOfWeek): string[] {
     .filter((day) => (days & day) === day)
     .map((day) => `enums.days.${DaysOfWeek[day]}`);
 }
+
+type Severity = 'success' | 'info' | 'warn' | 'danger' | 'secondary';
+
+export const bookingStatusKey = (status: BookingStatus) =>
+  `enums.bookingStatus.${BookingStatus[status]}`;
+
+export const bookingStatusSeverity = (status: BookingStatus): Severity =>
+  (
+    ({
+      [BookingStatus.Pending]: 'warn',
+      [BookingStatus.Confirmed]: 'success',
+      [BookingStatus.Cancelled]: 'danger',
+      [BookingStatus.Expired]: 'secondary',
+      [BookingStatus.Completed]: 'info',
+    }) as const
+  )[status] ?? 'secondary';
+
+export const paymentStateKey = (state: PaymentState) => `enums.paymentState.${PaymentState[state]}`;
+
+export const paymentStateSeverity = (state: PaymentState): Severity =>
+  (
+    ({
+      [PaymentState.Unpaid]: 'secondary',
+      [PaymentState.Paid]: 'success',
+      [PaymentState.CashDue]: 'warn',
+      [PaymentState.CashCollected]: 'success',
+      [PaymentState.Refunded]: 'info',
+      [PaymentState.PartiallyRefunded]: 'info',
+    }) as const
+  )[state] ?? 'secondary';
+
+export const paymentMethodKey = (method: PaymentMethod) =>
+  `enums.paymentMethod.${PaymentMethod[method]}`;
+
+export const paymentStatusKey = (status: PaymentStatus) =>
+  `enums.paymentStatus.${PaymentStatus[status]}`;
+
+export const paymentStatusSeverity = (status: PaymentStatus): Severity =>
+  (
+    ({
+      [PaymentStatus.Initiated]: 'secondary',
+      [PaymentStatus.Succeeded]: 'success',
+      [PaymentStatus.Failed]: 'danger',
+      [PaymentStatus.Cancelled]: 'secondary',
+      [PaymentStatus.ChargedBack]: 'danger',
+      [PaymentStatus.PartiallyRefunded]: 'info',
+      [PaymentStatus.Refunded]: 'info',
+    }) as const
+  )[status] ?? 'secondary';
+
+export const refundStatusKey = (status: RefundStatus) =>
+  `enums.refundStatus.${RefundStatus[status]}`;
+
+export const refundStatusSeverity = (status: RefundStatus): Severity =>
+  (
+    ({
+      [RefundStatus.Requested]: 'warn',
+      [RefundStatus.Processing]: 'warn',
+      [RefundStatus.Succeeded]: 'success',
+      [RefundStatus.Failed]: 'danger',
+    }) as const
+  )[status] ?? 'secondary';
+
+export const ledgerTypeKey = (type: LedgerEntryType) => `enums.ledgerType.${LedgerEntryType[type]}`;
 
 /** Options for a select bound to a numeric enum (labels are translation keys). */
 export function enumOptions<T extends Record<string, string | number>>(
