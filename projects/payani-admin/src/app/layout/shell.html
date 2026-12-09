@@ -1,0 +1,56 @@
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="logo">P</span>
+      <div>
+        <strong>Payani</strong>
+        <small>{{ 'app.adminPanel' | translate }}</small>
+      </div>
+    </div>
+    <nav>
+      @for (group of navigation(); track group.label) {
+        <div class="group">{{ group.label | translate }}</div>
+        @for (item of group.items; track item.link) {
+          <a
+            [routerLink]="item.link"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: item.link === '/' }"
+          >
+            <i [class]="item.icon"></i>
+            <span>{{ item.label | translate }}</span>
+          </a>
+        }
+      }
+    </nav>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <div class="who">
+        <i class="pi pi-user"></i>
+        <span>{{ auth.user()?.fullName || auth.user()?.phoneNumber }}</span>
+        <small>{{ auth.roles().join(', ') }}</small>
+      </div>
+      <div class="actions">
+        <p-select
+          [options]="languages"
+          optionLabel="label"
+          optionValue="code"
+          [ngModel]="language.current()"
+          (ngModelChange)="setLanguage($event)"
+          size="small"
+          ariaLabel="Language"
+        />
+        <p-button
+          icon="pi pi-sign-out"
+          [label]="'auth.signOut' | translate"
+          severity="secondary"
+          [text]="true"
+          (onClick)="auth.signOut()"
+        />
+      </div>
+    </header>
+    <main class="content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

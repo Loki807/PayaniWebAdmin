@@ -1,0 +1,154 @@
+<div class="page-header">
+  <h1>{{ 'nav.users' | translate }}</h1>
+</div>
+
+<div class="toolbar">
+  <input
+    pInputText
+    type="search"
+    [(ngModel)]="search"
+    (keyup.enter)="filter()"
+    [placeholder]="'users.search' | translate"
+  />
+  <p-select
+    [options]="roleOptions"
+    optionValue="value"
+    [(ngModel)]="role"
+    (onChange)="filter()"
+    [showClear]="true"
+    [placeholder]="'users.role' | translate"
+  >
+    <ng-template #selectedItem let-option>{{ option.label | translate }}</ng-template>
+    <ng-template #item let-option>{{ option.label | translate }}</ng-template>
+  </p-select>
+  <p-select
+    [options]="statusOptions"
+    optionValue="value"
+    [(ngModel)]="status"
+    (onChange)="filter()"
+    [showClear]="true"
+    [placeholder]="'common.status' | translate"
+  >
+    <ng-template #selectedItem let-option>{{ option.label | translate }}</ng-template>
+    <ng-template #item let-option>{{ option.label | translate }}</ng-template>
+  </p-select>
+</div>
+
+<p-table
+  [value]="users()"
+  [lazy]="true"
+  (onLazyLoad)="load($event)"
+  [loading]="loading()"
+  [paginator]="true"
+  [rows]="pageSize"
+  [first]="first"
+  [totalRecords]="total()"
+  [rowsPerPageOptions]="[25, 50, 100]"
+>
+  <ng-template #header>
+    <tr>
+      <th>{{ 'users.phone' | translate }}</th>
+      <th>{{ 'common.name' | translate }}</th>
+      <th>{{ 'users.email' | translate }}</th>
+      <th>{{ 'users.roles' | translate }}</th>
+      <th>{{ 'users.joined' | translate }}</th>
+      <th>{{ 'users.lastLogin' | translate }}</th>
+      <th>{{ 'common.status' | translate }}</th>
+      <th></th>
+    </tr>
+  </ng-template>
+  <ng-template #body let-user>
+    <tr>
+      <td>{{ user.phoneNumber }}</td>
+      <td>{{ user.fullName ?? '—' }}</td>
+      <td>{{ user.email ?? '—' }}</td>
+      <td class="tags">
+        @for (role of user.roles; track role) {
+          <p-tag [value]="'roles.' + role | translate" severity="secondary" />
+        }
+      </td>
+      <td>{{ user.createdAt | date: 'd MMM y' : '+0530' }}</td>
+      <td>{{ user.lastLoginAt ? (user.lastLoginAt | date: 'd MMM y, HH:mm' : '+0530') : '—' }}</td>
+      <td>
+        @if (user.status === UserStatus.Blocked) {
+          <p-tag [value]="'enums.userStatus.Blocked' | translate" severity="danger" />
+          <div class="muted">{{ user.blockedReason }}</div>
+        } @else {
+          <p-tag [value]="'enums.userStatus.Active' | translate" severity="success" />
+        }
+      </td>
+      <td class="actions">
+        @if (canSetRoles) {
+          <p-button
+            icon="pi pi-shield"
+            [text]="true"
+            (onClick)="editRoles(user)"
+            [ariaLabel]="'users.adminRoles' | translate"
+          />
+        }
+        @if (canOperate && !isSelf(user)) {
+          @if (user.status === UserStatus.Blocked) {
+            <p-button
+              icon="pi pi-unlock"
+              [text]="true"
+              (onClick)="unblock(user)"
+              [ariaLabel]="'users.unblock' | translate"
+            />
+          } @else {
+            <p-button
+              icon="pi pi-lock"
+              [text]="true"
+              severity="danger"
+              (onClick)="askBlock(user)"
+              [ariaLabel]="'users.block' | translate"
+            />
+          }
+        }
+      </td>
+    </tr>
+  </ng-template>
+  <ng-template #emptymessage
+    ><tr>
+      <td colspan="8" class="muted">{{ 'common.empty' | translate }}</td>
+    </tr></ng-template
+  >
+</p-table>
+
+<pa-reason-dialog
+  [(visible)]="blockOpen"
+  title="users.block"
+  prompt="users.blockPrompt"
+  confirmLabel="users.block"
+  (confirmed)="block($event)"
+/>
+
+<p-dialog
+  [header]="'users.adminRoles' | translate"
+  [(visible)]="rolesOpen"
+  [modal]="true"
+  [style]="{ width: '26rem' }"
+>
+  @if (rolesTarget; as user) {
+    <p>{{ user.fullName ?? user.phoneNumber }}</p>
+    @for (role of adminRoles; track role) {
+      <label class="inline">
+        <p-checkbox
+          [(ngModel)]="chosenRoles[role]"
+          [binary]="true"
+          [disabled]="isSelf(user) && role === 'SuperAdmin'"
+        />
+        {{ 'roles.' + role | translate }}
+        <span class="muted">{{ 'roles.hint.' + role | translate }}</span>
+      </label>
+    }
+  }
+  <ng-template #footer>
+    <p-button
+      [label]="'common.cancel' | translate"
+      severity="secondary"
+      [text]="true"
+      (onClick)="rolesOpen = false"
+    />
+    <p-button [label]="'common.save' | translate" (onClick)="saveRoles()" />
+  </ng-template>
+</p-dialog>

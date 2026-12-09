@@ -1,0 +1,230 @@
+@if (detail(); as detail) {
+  <div class="page-header">
+    <div>
+      <a [routerLink]="['/approvals', kind()]" class="muted"
+        ><i class="pi pi-arrow-left"></i> {{ 'nav.' + kind() | translate }}</a
+      >
+      <h1>
+        @switch (detail.kind) {
+          @case ('owners') {
+            {{ detail.data.owner.businessName }}
+          }
+          @case ('vehicles') {
+            {{ detail.data.vehicle.registrationNumber }}
+          }
+          @case ('drivers') {
+            {{ detail.data.driver.fullName }}
+          }
+        }
+      </h1>
+    </div>
+    <div class="actions">
+      @if (status(); as status) {
+        <p-tag [value]="statusKey(status) | translate" [severity]="severity(status)" />
+      }
+      @if (canOperate) {
+        @if (status() !== approved) {
+          <p-button
+            icon="pi pi-check"
+            [label]="'review.approve' | translate"
+            severity="success"
+            [loading]="busy()"
+            (onClick)="approve()"
+          />
+          <p-button
+            icon="pi pi-times"
+            [label]="'review.reject' | translate"
+            severity="danger"
+            [outlined]="true"
+            (onClick)="rejectOpen = true"
+          />
+        } @else {
+          <p-button
+            icon="pi pi-ban"
+            [label]="'review.suspend' | translate"
+            severity="danger"
+            [outlined]="true"
+            (onClick)="suspendOpen = true"
+          />
+        }
+      }
+    </div>
+  </div>
+
+  @if (missing().length > 0) {
+    <div class="panel missing">
+      <strong>{{ 'review.missingDocuments' | translate }}</strong>
+      @for (type of missing(); track type) {
+        <p-tag [value]="typeKey(type) | translate" severity="warn" />
+      }
+    </div>
+  }
+
+  <div class="panel">
+    @switch (detail.kind) {
+      @case ('owners') {
+        <dl class="details">
+          <dt>{{ 'owner.type' | translate }}</dt>
+          <dd>
+            {{
+              (detail.data.owner.ownerType === ownerTypes.Company
+                ? 'owner.company'
+                : 'owner.individual'
+              ) | translate
+            }}
+          </dd>
+          <dt>{{ 'owner.contact' | translate }}</dt>
+          <dd>
+            {{ detail.data.owner.contactName }} · {{ detail.data.owner.phoneNumber }}
+            {{ detail.data.owner.email }}
+          </dd>
+          <dt>{{ 'owner.nic' | translate }}</dt>
+          <dd>{{ detail.data.owner.nicNumber }}</dd>
+          <dt>{{ 'owner.businessRegistration' | translate }}</dt>
+          <dd>{{ detail.data.owner.businessRegistrationNumber || '-' }}</dd>
+          <dt>{{ 'owner.address' | translate }}</dt>
+          <dd>{{ detail.data.owner.address }}, {{ detail.data.owner.city }}</dd>
+          <dt>{{ 'owner.bank' | translate }}</dt>
+          <dd>
+            @if (detail.data.owner.bankAccount; as bank) {
+              {{ bank.bankName }} {{ bank.branchName }} · {{ bank.accountName }} ·
+              {{ bank.accountNumber }}
+            } @else {
+              -
+            }
+          </dd>
+          <dt>{{ 'common.submitted' | translate }}</dt>
+          <dd>{{ detail.data.owner.createdAt | date: 'medium' }}</dd>
+          @if (detail.data.owner.reviewNote) {
+            <dt>{{ 'review.note' | translate }}</dt>
+            <dd>{{ detail.data.owner.reviewNote }}</dd>
+          }
+        </dl>
+      }
+      @case ('vehicles') {
+        <dl class="details">
+          <dt>{{ 'common.owner' | translate }}</dt>
+          <dd>
+            <a [routerLink]="['/approvals/owners', detail.data.vehicle.ownerId]">{{
+              detail.data.ownerName
+            }}</a>
+            ({{ statusKey(detail.data.ownerStatus) | translate }})
+          </dd>
+          <dt>{{ 'vehicle.model' | translate }}</dt>
+          <dd>
+            {{ detail.data.vehicle.make }} {{ detail.data.vehicle.model }} ({{
+              detail.data.vehicle.yearOfManufacture
+            }})
+          </dd>
+          <dt>{{ 'vehicle.seats' | translate }}</dt>
+          <dd>
+            {{ detail.data.vehicle.seatCount }} ·
+            {{
+              (detail.data.vehicle.hasAirConditioning ? 'common.ac' : 'common.nonAc') | translate
+            }}
+          </dd>
+          <dt>{{ 'vehicle.routePermit' | translate }}</dt>
+          <dd>{{ detail.data.vehicle.routePermitNumber || '-' }}</dd>
+          <dt>{{ 'vehicle.features' | translate }}</dt>
+          <dd>{{ detail.data.vehicle.features || '-' }}</dd>
+          @if (detail.data.vehicle.reviewNote) {
+            <dt>{{ 'review.note' | translate }}</dt>
+            <dd>{{ detail.data.vehicle.reviewNote }}</dd>
+          }
+        </dl>
+      }
+      @case ('drivers') {
+        <dl class="details">
+          <dt>{{ 'common.owner' | translate }}</dt>
+          <dd>
+            <a [routerLink]="['/approvals/owners', detail.data.driver.ownerId]">{{
+              detail.data.ownerName
+            }}</a>
+            ({{ statusKey(detail.data.ownerStatus) | translate }})
+          </dd>
+          <dt>{{ 'common.phone' | translate }}</dt>
+          <dd>{{ detail.data.driver.phoneNumber }}</dd>
+          <dt>{{ 'owner.nic' | translate }}</dt>
+          <dd>{{ detail.data.driver.nicNumber }}</dd>
+          <dt>{{ 'driver.licence' | translate }}</dt>
+          <dd>
+            {{ detail.data.driver.licenceNumber }} · {{ 'driver.expires' | translate }}
+            {{ detail.data.driver.licenceExpiresOn }}
+          </dd>
+          @if (detail.data.driver.reviewNote) {
+            <dt>{{ 'review.note' | translate }}</dt>
+            <dd>{{ detail.data.driver.reviewNote }}</dd>
+          }
+        </dl>
+      }
+    }
+  </div>
+
+  <h2>{{ 'nav.documents' | translate }}</h2>
+  <pa-document-table [documents]="detail.data.documents" (changed)="load()" />
+
+  @if (detail.kind === 'owners') {
+    <h2>{{ 'nav.vehicles' | translate }}</h2>
+    <p-table [value]="detail.data.vehicles" size="small">
+      <ng-template #body let-vehicle>
+        <tr>
+          <td>
+            <a [routerLink]="['/approvals/vehicles', vehicle.id]">{{
+              vehicle.registrationNumber
+            }}</a>
+          </td>
+          <td>{{ vehicle.make }} {{ vehicle.model }}</td>
+          <td>{{ vehicle.seatCount }}</td>
+          <td>
+            <p-tag
+              [value]="statusKey(vehicle.status) | translate"
+              [severity]="severity(vehicle.status)"
+            />
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template #emptymessage
+        ><tr>
+          <td class="muted">{{ 'common.nothingFound' | translate }}</td>
+        </tr></ng-template
+      >
+    </p-table>
+
+    <h2>{{ 'nav.drivers' | translate }}</h2>
+    <p-table [value]="detail.data.drivers" size="small">
+      <ng-template #body let-driver>
+        <tr>
+          <td>
+            <a [routerLink]="['/approvals/drivers', driver.id]">{{ driver.fullName }}</a>
+          </td>
+          <td>{{ driver.phoneNumber }}</td>
+          <td>{{ driver.licenceExpiresOn }}</td>
+          <td>
+            <p-tag
+              [value]="statusKey(driver.status) | translate"
+              [severity]="severity(driver.status)"
+            />
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template #emptymessage
+        ><tr>
+          <td class="muted">{{ 'common.nothingFound' | translate }}</td>
+        </tr></ng-template
+      >
+    </p-table>
+  }
+
+  <pa-reason-dialog
+    [(visible)]="rejectOpen"
+    title="review.reject"
+    confirmLabel="review.reject"
+    (confirmed)="reject($event)"
+  />
+  <pa-reason-dialog
+    [(visible)]="suspendOpen"
+    title="review.suspend"
+    confirmLabel="review.suspend"
+    (confirmed)="suspend($event)"
+  />
+}

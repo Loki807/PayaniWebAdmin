@@ -1,0 +1,125 @@
+<div class="page-header">
+  <h1>{{ 'nav.schedules' | translate }}</h1>
+</div>
+
+<div class="toolbar">
+  <p-select
+    [options]="lookups.operators()"
+    optionLabel="businessName"
+    optionValue="ownerId"
+    [(ngModel)]="ownerId"
+    (onChange)="filter()"
+    [showClear]="true"
+    [filter]="true"
+    [placeholder]="'common.operator' | translate"
+  />
+  <p-select
+    [options]="lookups.routes()"
+    optionLabel="name"
+    optionValue="id"
+    [(ngModel)]="routeId"
+    (onChange)="filter()"
+    [showClear]="true"
+    [filter]="true"
+    [placeholder]="'common.route' | translate"
+  />
+  <p-select
+    [options]="activeOptions"
+    optionValue="value"
+    [(ngModel)]="isActive"
+    (onChange)="filter()"
+    [showClear]="true"
+    [placeholder]="'common.status' | translate"
+  >
+    <ng-template #selectedItem let-option>{{ option.label | translate }}</ng-template>
+    <ng-template #item let-option>{{ option.label | translate }}</ng-template>
+  </p-select>
+</div>
+
+<p-table
+  [value]="schedules()"
+  [lazy]="true"
+  (onLazyLoad)="load($event)"
+  [loading]="loading()"
+  [paginator]="true"
+  [rows]="pageSize"
+  [first]="first"
+  [totalRecords]="total()"
+  [rowsPerPageOptions]="[25, 50, 100]"
+>
+  <ng-template #header>
+    <tr>
+      <th>{{ 'common.route' | translate }}</th>
+      <th>{{ 'common.operator' | translate }}</th>
+      <th>{{ 'schedules.departure' | translate }}</th>
+      <th>{{ 'schedules.days' | translate }}</th>
+      <th>{{ 'common.vehicle' | translate }}</th>
+      <th>{{ 'schedules.layout' | translate }}</th>
+      <th>{{ 'common.driver' | translate }}</th>
+      <th>{{ 'common.price' | translate }}</th>
+      <th>{{ 'schedules.valid' | translate }}</th>
+      <th>{{ 'common.status' | translate }}</th>
+      <th></th>
+    </tr>
+  </ng-template>
+  <ng-template #body let-schedule>
+    <tr>
+      <td>
+        {{ schedule.routeName }}
+        <div class="muted">
+          {{ tripTypeKey(schedule.tripType) | translate }}
+          @if (schedule.hasAirConditioning) {
+            · A/C
+          }
+        </div>
+      </td>
+      <td>{{ schedule.operatorName }}</td>
+      <td>
+        {{ schedule.departureTimeLocal.slice(0, 5) }}
+        <div class="muted">{{ schedule.durationMinutes }} min</div>
+      </td>
+      <td>
+        @for (key of daysKeys(schedule.days); track key; let last = $last) {
+          {{ key | translate }}
+          @if (!last) {
+            ,
+          }
+        }
+      </td>
+      <td>{{ schedule.vehicleRegistration }}</td>
+      <td>{{ schedule.seatLayoutName }}</td>
+      <td>{{ schedule.defaultDriverName ?? '—' }}</td>
+      <td>LKR {{ schedule.seatPrice | number: '1.0-2' }}</td>
+      <td>{{ schedule.validFrom }} – {{ schedule.validTo ?? '∞' }}</td>
+      <td>
+        <p-tag
+          [value]="(schedule.isActive ? 'common.active' : 'common.inactive') | translate"
+          [severity]="schedule.isActive ? 'success' : 'secondary'"
+        />
+      </td>
+      <td class="actions">
+        <p-button
+          icon="pi pi-calendar"
+          [text]="true"
+          [routerLink]="['/operations/trips']"
+          [queryParams]="{ scheduleId: schedule.id }"
+          [ariaLabel]="'schedules.trips' | translate"
+        />
+        @if (canOperate && schedule.isActive) {
+          <p-button
+            icon="pi pi-ban"
+            [text]="true"
+            severity="danger"
+            (onClick)="deactivate(schedule)"
+            [ariaLabel]="'schedules.deactivate' | translate"
+          />
+        }
+      </td>
+    </tr>
+  </ng-template>
+  <ng-template #emptymessage
+    ><tr>
+      <td colspan="11" class="muted">{{ 'common.empty' | translate }}</td>
+    </tr></ng-template
+  >
+</p-table>

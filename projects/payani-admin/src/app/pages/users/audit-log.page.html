@@ -1,0 +1,73 @@
+<div class="page-header">
+  <h1>{{ 'nav.auditLog' | translate }}</h1>
+</div>
+
+<div class="toolbar">
+  <input
+    pInputText
+    [(ngModel)]="entityType"
+    (keyup.enter)="filter()"
+    [placeholder]="'audit.entityType' | translate"
+  />
+  <input
+    pInputText
+    [(ngModel)]="entityId"
+    (keyup.enter)="filter()"
+    [placeholder]="'audit.entityId' | translate"
+  />
+  <p-datepicker
+    [(ngModel)]="dates"
+    selectionMode="range"
+    [readonlyInput]="true"
+    dateFormat="yy-mm-dd"
+    (onSelect)="filter()"
+    (onClear)="filter()"
+    [showClear]="true"
+    [showIcon]="true"
+    [placeholder]="'trips.dates' | translate"
+  />
+</div>
+
+<p-table
+  [value]="entries()"
+  [lazy]="true"
+  (onLazyLoad)="load($event)"
+  [loading]="loading()"
+  [paginator]="true"
+  [rows]="pageSize"
+  [first]="first"
+  [totalRecords]="total()"
+  [rowsPerPageOptions]="[50, 100, 200]"
+  size="small"
+>
+  <ng-template #header>
+    <tr>
+      <th>{{ 'audit.when' | translate }}</th>
+      <th>{{ 'audit.actor' | translate }}</th>
+      <th>{{ 'audit.service' | translate }}</th>
+      <th>{{ 'audit.action' | translate }}</th>
+      <th>{{ 'audit.entity' | translate }}</th>
+      <th>{{ 'audit.details' | translate }}</th>
+      <th>IP</th>
+    </tr>
+  </ng-template>
+  <ng-template #body let-entry>
+    <tr>
+      <td>{{ entry.occurredAt | date: 'd MMM y, HH:mm:ss' : '+0530' }}</td>
+      <td>{{ entry.actorPhone ?? entry.actorUserId ?? '—' }}</td>
+      <td>{{ entry.service }}</td>
+      <td>{{ entry.action }}</td>
+      <td>
+        {{ entry.entityType }}
+        <div class="muted">{{ entry.entityId }}</div>
+      </td>
+      <td class="muted">{{ entry.details }}</td>
+      <td class="muted">{{ entry.ipAddress }}</td>
+    </tr>
+  </ng-template>
+  <ng-template #emptymessage
+    ><tr>
+      <td colspan="7" class="muted">{{ 'common.empty' | translate }}</td>
+    </tr></ng-template
+  >
+</p-table>

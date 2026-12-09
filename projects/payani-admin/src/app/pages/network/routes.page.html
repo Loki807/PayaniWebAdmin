@@ -1,0 +1,71 @@
+<div class="page-header">
+  <h1>{{ 'nav.routes' | translate }}</h1>
+  @if (canOperate) {
+    <p-button
+      icon="pi pi-plus"
+      [label]="'routes.add' | translate"
+      routerLink="/network/routes/new"
+    />
+  }
+</div>
+
+<div class="toolbar">
+  <input
+    pInputText
+    type="search"
+    [(ngModel)]="search"
+    (keyup.enter)="load()"
+    [placeholder]="'common.search' | translate"
+  />
+</div>
+
+<p-table [value]="routes()" [loading]="loading()" [paginator]="true" [rows]="25">
+  <ng-template #header>
+    <tr>
+      <th>{{ 'routes.code' | translate }}</th>
+      <th>{{ 'common.name' | translate }}</th>
+      <th>{{ 'routes.fromTo' | translate }}</th>
+      <th>{{ 'routes.distance' | translate }}</th>
+      <th>{{ 'routes.duration' | translate }}</th>
+      <th>{{ 'routes.stops' | translate }}</th>
+      <th>{{ 'routes.activeSchedules' | translate }}</th>
+      <th>{{ 'common.status' | translate }}</th>
+      <th></th>
+    </tr>
+  </ng-template>
+  <ng-template #body let-route>
+    <tr>
+      <td>{{ route.code }}</td>
+      <td>
+        <a [routerLink]="['/network/routes', route.id]">{{ route.name }}</a>
+        <div class="muted">/{{ route.slug }}</div>
+      </td>
+      <td>{{ route.fromStopName }} → {{ route.toStopName }}</td>
+      <td>{{ route.distanceKm }} km</td>
+      <td>{{ hours(route.estimatedDurationMinutes) }}</td>
+      <td>{{ route.stopCount }}</td>
+      <td>{{ route.activeSchedules }}</td>
+      <td>
+        <p-tag
+          [value]="(route.isActive ? 'common.active' : 'common.inactive') | translate"
+          [severity]="route.isActive ? 'success' : 'secondary'"
+        />
+      </td>
+      <td class="actions">
+        @if (canOperate) {
+          <p-button
+            [icon]="route.isActive ? 'pi pi-eye-slash' : 'pi pi-eye'"
+            [text]="true"
+            [ariaLabel]="(route.isActive ? 'common.deactivate' : 'common.activate') | translate"
+            (onClick)="toggleActive(route)"
+          />
+        }
+      </td>
+    </tr>
+  </ng-template>
+  <ng-template #emptymessage
+    ><tr>
+      <td colspan="9" class="muted">{{ 'common.empty' | translate }}</td>
+    </tr></ng-template
+  >
+</p-table>

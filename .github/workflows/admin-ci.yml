@@ -1,0 +1,32 @@
+name: Admin panel CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Optional: add the PrimeUI licence key as a repository secret to hide PrimeNG's licence notice in builds.
+      PRIMEUI_LICENSE_KEY: ${{ secrets.PRIMEUI_LICENSE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Formatting
+        run: npm run lint:format
+      - name: Translations (en, ta, si) cover every key
+        run: npm run i18n:check
+      - name: Unit tests
+        run: npm test
+      - name: Production build
+        run: npm run build

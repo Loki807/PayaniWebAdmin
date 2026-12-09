@@ -1,0 +1,417 @@
+<div class="page-header">
+  <h1>{{ 'nav.pricing' | translate }}</h1>
+</div>
+@if (!canPrice) {
+  <p class="muted">{{ 'pricing.readOnly' | translate }}</p>
+}
+
+<p-tabs value="rules">
+  <p-tablist>
+    <p-tab value="rules">{{ 'pricing.rules' | translate }}</p-tab>
+    <p-tab value="fees">{{ 'pricing.fees' | translate }}</p-tab>
+    <p-tab value="policies">{{ 'pricing.policies' | translate }}</p-tab>
+  </p-tablist>
+  <p-tabpanels>
+    <p-tabpanel value="rules">
+      <div class="toolbar">
+        <label class="inline"
+          ><p-checkbox [(ngModel)]="showInactive" [binary]="true" (onChange)="loadRules()" />
+          {{ 'pricing.showInactive' | translate }}</label
+        >
+        @if (canPrice) {
+          <p-button
+            icon="pi pi-plus"
+            [label]="'pricing.addRule' | translate"
+            (onClick)="newRule()"
+          />
+        }
+      </div>
+      <p class="muted">{{ 'pricing.rulesHint' | translate }}</p>
+      <p-table [value]="rules()">
+        <ng-template #header>
+          <tr>
+            <th>{{ 'common.name' | translate }}</th>
+            <th>{{ 'pricing.change' | translate }}</th>
+            <th>{{ 'pricing.appliesTo' | translate }}</th>
+            <th>{{ 'schedules.days' | translate }}</th>
+            <th>{{ 'schedules.valid' | translate }}</th>
+            <th>{{ 'pricing.priority' | translate }}</th>
+            <th>{{ 'common.status' | translate }}</th>
+            <th></th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-rule>
+          <tr>
+            <td>{{ rule.name }}</td>
+            <td>
+              @if (rule.adjustmentType === PriceAdjustmentType.Percent) {
+                {{ rule.value > 0 ? '+' : '' }}{{ rule.value }}%
+              } @else {
+                {{ rule.value > 0 ? '+' : '' }}LKR {{ rule.value | number: '1.0-2' }}
+              }
+            </td>
+            <td>
+              {{ rule.routeName ?? ('common.allRoutes' | translate) }} ·
+              {{ tripTypeLabel(rule.tripType) | translate }}
+            </td>
+            <td>
+              @for (key of daysKeys(rule.days); track key; let last = $last) {
+                {{ key | translate }}
+                @if (!last) {
+                  ,
+                }
+              }
+            </td>
+            <td>{{ rule.validFrom }} – {{ rule.validTo }}</td>
+            <td>{{ rule.priority }}</td>
+            <td>
+              <p-tag
+                [value]="(rule.isActive ? 'common.active' : 'common.inactive') | translate"
+                [severity]="rule.isActive ? 'success' : 'secondary'"
+              />
+            </td>
+            <td class="actions">
+              @if (canPrice && rule.isActive) {
+                <p-button
+                  icon="pi pi-ban"
+                  [text]="true"
+                  severity="danger"
+                  (onClick)="deactivateRule(rule)"
+                  [ariaLabel]="'common.deactivate' | translate"
+                />
+              }
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template #emptymessage
+          ><tr>
+            <td colspan="8" class="muted">{{ 'common.empty' | translate }}</td>
+          </tr></ng-template
+        >
+      </p-table>
+    </p-tabpanel>
+
+    <p-tabpanel value="fees">
+      <div class="toolbar">
+        @if (canPrice) {
+          <p-button icon="pi pi-plus" [label]="'pricing.addFee' | translate" (onClick)="newFee()" />
+        }
+      </div>
+      <p class="muted">{{ 'pricing.feesHint' | translate }}</p>
+      <p-table [value]="fees()">
+        <ng-template #header>
+          <tr>
+            <th>{{ 'pricing.tripType' | translate }}</th>
+            <th>{{ 'pricing.feePerSeat' | translate }}</th>
+            <th>{{ 'pricing.effectiveFrom' | translate }}</th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-fee>
+          <tr>
+            <td>{{ tripTypeLabel(fee.tripType) | translate }}</td>
+            <td>LKR {{ fee.feePerSeat | number: '1.0-2' }}</td>
+            <td>{{ fee.effectiveFrom }}</td>
+          </tr>
+        </ng-template>
+        <ng-template #emptymessage
+          ><tr>
+            <td colspan="3" class="muted">{{ 'common.empty' | translate }}</td>
+          </tr></ng-template
+        >
+      </p-table>
+    </p-tabpanel>
+
+    <p-tabpanel value="policies">
+      <div class="toolbar">
+        @if (canPrice) {
+          <p-button
+            icon="pi pi-plus"
+            [label]="'pricing.addPolicy' | translate"
+            (onClick)="newPolicy()"
+          />
+        }
+      </div>
+      <p-table [value]="policies()">
+        <ng-template #header>
+          <tr>
+            <th>{{ 'common.name' | translate }}</th>
+            <th>{{ 'pricing.tripType' | translate }}</th>
+            <th>{{ 'pricing.refunds' | translate }}</th>
+            <th></th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-policy>
+          <tr>
+            <td>
+              {{ policy.name }}
+              @if (policy.isDefault) {
+                <p-tag [value]="'pricing.default' | translate" severity="info" />
+              }
+            </td>
+            <td>{{ tripTypeLabel(policy.tripType) | translate }}</td>
+            <td>
+              @for (rule of policy.rules; track rule.minHoursBeforeDeparture) {
+                <div>
+                  {{
+                    'pricing.refundLine'
+                      | translate
+                        : { hours: rule.minHoursBeforeDeparture, percent: rule.refundPercent }
+                  }}
+                </div>
+              }
+            </td>
+            <td class="actions">
+              @if (canPrice && !policy.isDefault) {
+                <p-button
+                  icon="pi pi-star"
+                  [text]="true"
+                  [label]="'pricing.makeDefault' | translate"
+                  (onClick)="makeDefault(policy)"
+                />
+              }
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template #emptymessage
+          ><tr>
+            <td colspan="4" class="muted">{{ 'common.empty' | translate }}</td>
+          </tr></ng-template
+        >
+      </p-table>
+    </p-tabpanel>
+  </p-tabpanels>
+</p-tabs>
+
+<p-dialog
+  [header]="'pricing.addRule' | translate"
+  [(visible)]="ruleDialog"
+  [modal]="true"
+  [style]="{ width: '44rem' }"
+>
+  @if (ruleForm; as form) {
+    <div class="grid-form">
+      <label
+        >{{ 'common.name' | translate }}<input pInputText [(ngModel)]="form.name" maxlength="100"
+      /></label>
+      <label
+        >{{ 'pricing.adjustmentType' | translate }}
+        <p-select
+          [options]="adjustmentOptions"
+          optionValue="value"
+          [(ngModel)]="form.adjustmentType"
+          appendTo="body"
+        >
+          <ng-template #selectedItem let-option>{{ option.label | translate }}</ng-template>
+          <ng-template #item let-option>{{ option.label | translate }}</ng-template>
+        </p-select>
+      </label>
+      <label
+        >{{ 'pricing.value' | translate
+        }}<p-inputnumber
+          [(ngModel)]="form.value"
+          [maxFractionDigits]="2"
+          [suffix]="form.adjustmentType === PriceAdjustmentType.Percent ? ' %' : ''"
+          [prefix]="form.adjustmentType === PriceAdjustmentType.FixedAmount ? 'LKR ' : ''"
+      /></label>
+      <label
+        >{{ 'pricing.priority' | translate
+        }}<p-inputnumber [(ngModel)]="form.priority" [min]="0" [max]="1000"
+      /></label>
+      <label
+        >{{ 'schedules.valid' | translate
+        }}<p-datepicker
+          [(ngModel)]="form.dates"
+          selectionMode="range"
+          dateFormat="yy-mm-dd"
+          [readonlyInput]="true"
+          appendTo="body"
+      /></label>
+      <label
+        >{{ 'common.route' | translate
+        }}<p-select
+          [options]="routes()"
+          optionLabel="name"
+          optionValue="id"
+          [(ngModel)]="form.routeId"
+          [showClear]="true"
+          [filter]="true"
+          [placeholder]="'common.allRoutes' | translate"
+          appendTo="body"
+      /></label>
+      <label
+        >{{ 'pricing.tripType' | translate }}
+        <p-select
+          [options]="tripTypeOptions"
+          optionValue="value"
+          [(ngModel)]="form.tripType"
+          [showClear]="true"
+          [placeholder]="'common.allTripTypes' | translate"
+          appendTo="body"
+        >
+          <ng-template #selectedItem let-option>{{ option.label | translate }}</ng-template>
+          <ng-template #item let-option>{{ option.label | translate }}</ng-template>
+        </p-select>
+      </label>
+      <label
+        >{{ 'schedules.days' | translate }}
+        <p-multiselect
+          [options]="dayOptions"
+          optionValue="value"
+          [(ngModel)]="form.days"
+          appendTo="body"
+          display="chip"
+        >
+          <ng-template #item let-option>{{ option.label | translate }}</ng-template>
+          <ng-template #selecteditems let-values>
+            @for (value of values; track value; let last = $last) {
+              {{ daysKeys(value)[0] | translate }}
+              @if (!last) {
+                ,
+              }
+            }
+          </ng-template>
+        </p-multiselect>
+      </label>
+    </div>
+  }
+  <ng-template #footer>
+    <p-button
+      [label]="'common.cancel' | translate"
+      severity="secondary"
+      [text]="true"
+      (onClick)="ruleDialog = false"
+    />
+    <p-button
+      [label]="'common.save' | translate"
+      [disabled]="!ruleForm?.name"
+      (onClick)="saveRule()"
+    />
+  </ng-template>
+</p-dialog>
+
+<p-dialog
+  [header]="'pricing.addFee' | translate"
+  [(visible)]="feeDialog"
+  [modal]="true"
+  [style]="{ width: '30rem' }"
+>
+  @if (feeForm; as form) {
+    <div class="grid-form">
+      <label
+        >{{ 'pricing.tripType' | translate }}
+        <p-select
+          [options]="tripTypeOptions"
+          optionValue="value"
+          [(ngModel)]="form.tripType"
+          [showClear]="true"
+          [placeholder]="'common.allTripTypes' | translate"
+          appendTo="body"
+        >
+          <ng-template #selectedItem let-option>{{ option.label | translate }}</ng-template>
+          <ng-template #item let-option>{{ option.label | translate }}</ng-template>
+        </p-select>
+      </label>
+      <label
+        >{{ 'pricing.feePerSeat' | translate
+        }}<p-inputnumber
+          [(ngModel)]="form.feePerSeat"
+          [min]="0"
+          [maxFractionDigits]="2"
+          prefix="LKR "
+      /></label>
+      <label
+        >{{ 'pricing.effectiveFrom' | translate
+        }}<p-datepicker [(ngModel)]="form.effectiveFrom" dateFormat="yy-mm-dd" appendTo="body"
+      /></label>
+    </div>
+  }
+  <ng-template #footer>
+    <p-button
+      [label]="'common.cancel' | translate"
+      severity="secondary"
+      [text]="true"
+      (onClick)="feeDialog = false"
+    />
+    <p-button [label]="'common.save' | translate" (onClick)="saveFee()" />
+  </ng-template>
+</p-dialog>
+
+<p-dialog
+  [header]="'pricing.addPolicy' | translate"
+  [(visible)]="policyDialog"
+  [modal]="true"
+  [style]="{ width: '36rem' }"
+>
+  @if (policyForm; as form) {
+    <div class="grid-form">
+      <label
+        >{{ 'common.name' | translate }}<input pInputText [(ngModel)]="form.name" maxlength="100"
+      /></label>
+      <label
+        >{{ 'pricing.tripType' | translate }}
+        <p-select
+          [options]="tripTypeOptions"
+          optionValue="value"
+          [(ngModel)]="form.tripType"
+          [showClear]="true"
+          [placeholder]="'common.allTripTypes' | translate"
+          appendTo="body"
+        >
+          <ng-template #selectedItem let-option>{{ option.label | translate }}</ng-template>
+          <ng-template #item let-option>{{ option.label | translate }}</ng-template>
+        </p-select>
+      </label>
+      <label class="inline"
+        ><p-checkbox [(ngModel)]="form.isDefault" [binary]="true" />
+        {{ 'pricing.makeDefault' | translate }}</label
+      >
+    </div>
+    <h3>{{ 'pricing.refunds' | translate }}</h3>
+    @for (rule of form.rules; track $index; let i = $index) {
+      <div class="toolbar">
+        <p-inputnumber
+          [(ngModel)]="rule.minHoursBeforeDeparture"
+          [min]="0"
+          [max]="720"
+          suffix=" h"
+          [ariaLabel]="'pricing.minHours' | translate"
+        />
+        <p-inputnumber
+          [(ngModel)]="rule.refundPercent"
+          [min]="0"
+          [max]="100"
+          suffix=" %"
+          [ariaLabel]="'pricing.refundPercent' | translate"
+        />
+        <p-button
+          icon="pi pi-trash"
+          [text]="true"
+          severity="danger"
+          [disabled]="form.rules.length <= 1"
+          (onClick)="removePolicyRule(i)"
+          [ariaLabel]="'common.remove' | translate"
+        />
+      </div>
+    }
+    <p-button
+      icon="pi pi-plus"
+      [label]="'pricing.addTier' | translate"
+      [text]="true"
+      (onClick)="addPolicyRule()"
+    />
+    <p class="muted">{{ 'pricing.tiersHint' | translate }}</p>
+  }
+  <ng-template #footer>
+    <p-button
+      [label]="'common.cancel' | translate"
+      severity="secondary"
+      [text]="true"
+      (onClick)="policyDialog = false"
+    />
+    <p-button
+      [label]="'common.save' | translate"
+      [disabled]="!policyForm?.name"
+      (onClick)="savePolicy()"
+    />
+  </ng-template>
+</p-dialog>

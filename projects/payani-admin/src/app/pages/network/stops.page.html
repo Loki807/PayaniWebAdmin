@@ -1,0 +1,238 @@
+<div class="page-header">
+  <h1>{{ 'nav.stops' | translate }}</h1>
+  @if (canOperate) {
+    <p-button icon="pi pi-plus" [label]="'stops.add' | translate" (onClick)="newStop()" />
+  }
+</div>
+
+<div class="toolbar">
+  <input
+    pInputText
+    type="search"
+    [(ngModel)]="search"
+    (keyup.enter)="load()"
+    [placeholder]="'common.search' | translate"
+  />
+</div>
+
+<p-table [value]="stops()" [loading]="loading()" dataKey="id" [paginator]="true" [rows]="25">
+  <ng-template #header>
+    <tr>
+      <th style="width: 3rem"></th>
+      <th>{{ 'stops.code' | translate }}</th>
+      <th>{{ 'common.name' | translate }}</th>
+      <th>{{ 'stops.district' | translate }}</th>
+      <th>{{ 'stops.type' | translate }}</th>
+      <th>{{ 'stops.pickupPoints' | translate }}</th>
+      <th>{{ 'common.status' | translate }}</th>
+      <th></th>
+    </tr>
+  </ng-template>
+  <ng-template #body let-stop let-expanded="expanded">
+    <tr>
+      <td>
+        <p-button
+          type="button"
+          [pRowToggler]="stop"
+          [text]="true"
+          [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"
+        />
+      </td>
+      <td>{{ stop.code }}</td>
+      <td>
+        {{ stop.nameEn }}
+        <div class="muted">{{ stop.nameTa }} · {{ stop.nameSi }}</div>
+      </td>
+      <td>{{ stop.district }}</td>
+      <td>{{ typeKey(stop.stopType) | translate }} {{ stop.airportCode }}</td>
+      <td>{{ stop.pickupPoints.length }}</td>
+      <td>
+        <p-tag
+          [value]="(stop.isActive ? 'common.active' : 'common.inactive') | translate"
+          [severity]="stop.isActive ? 'success' : 'secondary'"
+        />
+      </td>
+      <td class="actions">
+        @if (canOperate) {
+          <p-button
+            icon="pi pi-pencil"
+            [text]="true"
+            [ariaLabel]="'common.edit' | translate"
+            (onClick)="editStop(stop)"
+          />
+          <p-button
+            [icon]="stop.isActive ? 'pi pi-eye-slash' : 'pi pi-eye'"
+            [text]="true"
+            [ariaLabel]="(stop.isActive ? 'common.deactivate' : 'common.activate') | translate"
+            (onClick)="toggleActive(stop)"
+          />
+        }
+      </td>
+    </tr>
+  </ng-template>
+  <ng-template #expandedrow let-stop>
+    <tr>
+      <td colspan="8">
+        <p-table [value]="stop.pickupPoints" size="small">
+          <ng-template #body let-point>
+            <tr>
+              <td>{{ point.sortOrder }}</td>
+              <td>
+                {{ point.nameEn }}
+                <span class="muted">{{ point.nameTa }} · {{ point.nameSi }}</span>
+              </td>
+              <td>{{ point.landmark }}</td>
+              <td>{{ point.latitude }}, {{ point.longitude }}</td>
+              <td>
+                <p-tag
+                  [value]="(point.isActive ? 'common.active' : 'common.inactive') | translate"
+                  [severity]="point.isActive ? 'success' : 'secondary'"
+                />
+              </td>
+              <td>
+                @if (canOperate) {
+                  <p-button
+                    icon="pi pi-pencil"
+                    [text]="true"
+                    [ariaLabel]="'common.edit' | translate"
+                    (onClick)="editPickup(stop, point)"
+                  />
+                }
+              </td>
+            </tr>
+          </ng-template>
+          <ng-template #emptymessage
+            ><tr>
+              <td class="muted">{{ 'stops.noPickupPoints' | translate }}</td>
+            </tr></ng-template
+          >
+        </p-table>
+        @if (canOperate) {
+          <p-button
+            icon="pi pi-plus"
+            [label]="'stops.addPickupPoint' | translate"
+            [text]="true"
+            (onClick)="newPickup(stop)"
+          />
+        }
+      </td>
+    </tr>
+  </ng-template>
+</p-table>
+
+<p-dialog
+  [header]="(stopForm?.id ? 'stops.edit' : 'stops.add') | translate"
+  [(visible)]="stopDialog"
+  [modal]="true"
+  [style]="{ width: '44rem' }"
+>
+  @if (stopForm; as form) {
+    <div class="grid-form">
+      <label
+        >{{ 'stops.code' | translate
+        }}<input pInputText [(ngModel)]="form.code" [disabled]="!!form.id" maxlength="10"
+      /></label>
+      <label
+        >{{ 'stops.type' | translate }}
+        <p-select
+          [options]="typeOptions"
+          optionValue="value"
+          [(ngModel)]="form.stopType"
+          appendTo="body"
+        >
+          <ng-template #selectedItem let-option>{{ option.label | translate }}</ng-template>
+          <ng-template #item let-option>{{ option.label | translate }}</ng-template>
+        </p-select>
+      </label>
+      <label>{{ 'stops.nameEn' | translate }}<input pInputText [(ngModel)]="form.nameEn" /></label>
+      <label
+        >{{ 'stops.nameTa' | translate }}<input pInputText [(ngModel)]="form.nameTa" lang="ta"
+      /></label>
+      <label
+        >{{ 'stops.nameSi' | translate }}<input pInputText [(ngModel)]="form.nameSi" lang="si"
+      /></label>
+      <label
+        >{{ 'stops.district' | translate }}<input pInputText [(ngModel)]="form.district"
+      /></label>
+      <label
+        >{{ 'stops.latitude' | translate
+        }}<p-inputnumber
+          [(ngModel)]="form.latitude"
+          [minFractionDigits]="4"
+          [maxFractionDigits]="6"
+          [min]="5.5"
+          [max]="10.2"
+      /></label>
+      <label
+        >{{ 'stops.longitude' | translate
+        }}<p-inputnumber
+          [(ngModel)]="form.longitude"
+          [minFractionDigits]="4"
+          [maxFractionDigits]="6"
+          [min]="79.4"
+          [max]="82.1"
+      /></label>
+      @if (form.stopType === 3) {
+        <label
+          >{{ 'stops.airportCode' | translate
+          }}<input pInputText [(ngModel)]="form.airportCode" maxlength="3"
+        /></label>
+      }
+    </div>
+  }
+  <ng-template #footer>
+    <p-button
+      [label]="'common.cancel' | translate"
+      severity="secondary"
+      [text]="true"
+      (onClick)="stopDialog = false"
+    />
+    <p-button [label]="'common.save' | translate" (onClick)="saveStop()" />
+  </ng-template>
+</p-dialog>
+
+<p-dialog
+  [header]="(pickupForm?.id ? 'stops.editPickupPoint' : 'stops.addPickupPoint') | translate"
+  [(visible)]="pickupDialog"
+  [modal]="true"
+  [style]="{ width: '44rem' }"
+>
+  @if (pickupForm; as form) {
+    <div class="grid-form">
+      <label>{{ 'stops.nameEn' | translate }}<input pInputText [(ngModel)]="form.nameEn" /></label>
+      <label
+        >{{ 'stops.nameTa' | translate }}<input pInputText [(ngModel)]="form.nameTa" lang="ta"
+      /></label>
+      <label
+        >{{ 'stops.nameSi' | translate }}<input pInputText [(ngModel)]="form.nameSi" lang="si"
+      /></label>
+      <label
+        >{{ 'stops.landmark' | translate }}<input pInputText [(ngModel)]="form.landmark"
+      /></label>
+      <label
+        >{{ 'stops.latitude' | translate
+        }}<p-inputnumber
+          [(ngModel)]="form.latitude"
+          [minFractionDigits]="4"
+          [maxFractionDigits]="6"
+      /></label>
+      <label
+        >{{ 'stops.longitude' | translate
+        }}<p-inputnumber
+          [(ngModel)]="form.longitude"
+          [minFractionDigits]="4"
+          [maxFractionDigits]="6"
+      /></label>
+      <label>{{ 'common.active' | translate }}<p-toggleswitch [(ngModel)]="form.isActive" /></label>
+    </div>
+  }
+  <ng-template #footer>
+    <p-button
+      [label]="'common.cancel' | translate"
+      severity="secondary"
+      [text]="true"
+      (onClick)="pickupDialog = false"
+    />
+    <p-button [label]="'common.save' | translate" (onClick)="savePickup()" />
+  </ng-template>
+</p-dialog>

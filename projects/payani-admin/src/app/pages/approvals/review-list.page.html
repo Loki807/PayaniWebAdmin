@@ -1,0 +1,67 @@
+<div class="page-header">
+  <h1>{{ title() | translate }}</h1>
+</div>
+
+<div class="toolbar">
+  <p-selectbutton
+    [options]="statusOptions"
+    [(ngModel)]="status"
+    optionValue="value"
+    (onChange)="reload()"
+    [allowEmpty]="false"
+  >
+    <ng-template #item let-option>{{ option.label | translate }}</ng-template>
+  </p-selectbutton>
+  <input
+    pInputText
+    type="search"
+    [(ngModel)]="search"
+    (keyup.enter)="reload()"
+    [placeholder]="'common.search' | translate"
+  />
+</div>
+
+<p-table
+  [value]="rows()"
+  [lazy]="true"
+  [lazyLoadOnInit]="false"
+  (onLazyLoad)="load($event)"
+  [paginator]="true"
+  [rows]="pageSize"
+  [totalRecords]="total()"
+  [loading]="loading()"
+  dataKey="id"
+>
+  <ng-template #header>
+    <tr>
+      <th>{{ 'common.name' | translate }}</th>
+      @if (kind() !== 'owners') {
+        <th>{{ 'common.owner' | translate }}</th>
+      }
+      <th>{{ 'common.status' | translate }}</th>
+      <th>{{ 'documents.pending' | translate }}</th>
+      <th>{{ 'common.submitted' | translate }}</th>
+    </tr>
+  </ng-template>
+  <ng-template #body let-row>
+    <tr>
+      <td>
+        <a [routerLink]="['/approvals', kind(), row.id]">{{ row.title }}</a>
+        <div class="muted">{{ row.subtitle }}</div>
+      </td>
+      @if (kind() !== 'owners') {
+        <td>{{ row.owner }}</td>
+      }
+      <td>
+        <p-tag [value]="statusKey(row.status) | translate" [severity]="severity(row.status)" />
+      </td>
+      <td>{{ row.pendingDocuments }}</td>
+      <td>{{ row.createdAt | date: 'mediumDate' }}</td>
+    </tr>
+  </ng-template>
+  <ng-template #emptymessage>
+    <tr>
+      <td colspan="5" class="muted">{{ 'common.nothingFound' | translate }}</td>
+    </tr>
+  </ng-template>
+</p-table>

@@ -1,0 +1,41 @@
+<div class="page-header">
+  <h1>{{ 'dashboard.title' | translate }}</h1>
+  <span>{{
+    'dashboard.welcome' | translate: { name: auth.user()?.fullName || auth.user()?.phoneNumber }
+  }}</span>
+</div>
+
+@if (canReview) {
+  <h2>{{ 'dashboard.reviewQueue' | translate }}</h2>
+  <div class="stats">
+    @for (stat of fleetStats(); track stat.label) {
+      <ng-container *ngTemplateOutlet="tile; context: { $implicit: stat }" />
+    }
+  </div>
+
+  <h2>{{ 'dashboard.trips' | translate }}</h2>
+  <div class="stats">
+    @for (stat of tripStats(); track stat.label) {
+      <ng-container *ngTemplateOutlet="tile; context: { $implicit: stat }" />
+    }
+  </div>
+} @else if (canPrice) {
+  <p-card>
+    <p>{{ 'dashboard.financeIntro' | translate }}</p>
+    <a routerLink="/pricing">{{ 'nav.pricing' | translate }}</a>
+  </p-card>
+}
+
+<ng-template #tile let-stat>
+  @if (stat.link) {
+    <a class="stat" [class.attention]="stat.attention" [routerLink]="stat.link">
+      <span class="value">{{ stat.value }}</span>
+      <span class="label">{{ stat.label | translate }}</span>
+    </a>
+  } @else {
+    <div class="stat" [class.attention]="stat.attention">
+      <span class="value">{{ stat.value }}</span>
+      <span class="label">{{ stat.label | translate }}</span>
+    </div>
+  }
+</ng-template>
