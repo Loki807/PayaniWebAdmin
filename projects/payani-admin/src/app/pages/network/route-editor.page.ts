@@ -8,7 +8,12 @@ import { InputNumberModule } from 'primeng/inputnumber';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { TableModule } from 'primeng/table';
-import { AdminStopResponse, RouteDetail, RouteStopRequest, TripApi } from '../../api/trip-api';
+import {
+  AdminStopResponse,
+  RouteDetail,
+  RouteStopRequest,
+  TripApi,
+} from '@payani/shared/api/trip-api';
 import { AuthService } from '../../core/auth.service';
 import { NotifyService } from '../../core/notify.service';
 import { Can } from '../../core/roles';

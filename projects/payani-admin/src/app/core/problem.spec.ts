@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ApiException } from '../api/trip-api';
+import { ApiException } from '@payani/shared/api/trip-api';
 import { describeProblem } from './problem';
 
 describe('describeProblem', () => {

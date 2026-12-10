@@ -1,0 +1,81 @@
+<div class="container page narrow">
+  <h1>{{ 'auth.heading' | translate }}</h1>
+  <div class="card">
+    @if (challenge(); as current) {
+      <form (submit)="$event.preventDefault(); verify()" novalidate>
+        <p>
+          {{
+            'auth.codeIntro'
+              | translate: { length: current.codeLength, phone: displayPhone(current.phoneNumber) }
+          }}
+        </p>
+        <label class="field">
+          <span class="field__label">{{ 'auth.code' | translate }}</span>
+          <input
+            type="text"
+            name="code"
+            class="code"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            [maxlength]="current.codeLength"
+            [(ngModel)]="code"
+            [attr.aria-invalid]="!!error()"
+            autofocus
+          />
+        </label>
+        @if (error(); as message) {
+          <p class="field__error" role="alert">{{ message }}</p>
+        }
+        <button type="submit" class="button button--block" [disabled]="busy()">
+          {{ 'auth.verify' | translate }}
+        </button>
+        <div class="spread">
+          <button type="button" class="button button--ghost" (click)="changeNumber()">
+            {{ 'auth.changeNumber' | translate }}
+          </button>
+          @if (resendIn() > 0) {
+            <span class="muted small">{{
+              'auth.resendIn' | translate: { time: clock(resendIn()) }
+            }}</span>
+          } @else {
+            <button
+              type="button"
+              class="button button--ghost"
+              [disabled]="busy()"
+              (click)="sendCode()"
+            >
+              {{ 'auth.resend' | translate }}
+            </button>
+          }
+        </div>
+      </form>
+    } @else {
+      <form (submit)="$event.preventDefault(); sendCode()" novalidate>
+        <p class="muted">{{ 'auth.phoneIntro' | translate }}</p>
+        <label class="field">
+          <span class="field__label">{{ 'auth.mobile' | translate }}</span>
+          <input
+            type="tel"
+            name="phone"
+            autocomplete="tel"
+            placeholder="077 123 4567"
+            [(ngModel)]="phone"
+            [attr.aria-invalid]="!!error()"
+            autofocus
+          />
+        </label>
+        @if (error(); as message) {
+          <p class="field__error" role="alert">{{ message }}</p>
+        }
+        <button type="submit" class="button button--block" [disabled]="busy()">
+          {{ 'auth.sendCode' | translate }}
+        </button>
+        <p class="muted small">
+          {{ 'auth.terms' | translate }}
+          <a routerLink="/terms">{{ 'info.terms.title' | translate }}</a> ·
+          <a routerLink="/privacy">{{ 'info.privacy.title' | translate }}</a>
+        </p>
+      </form>
+    }
+  </div>
+</div>

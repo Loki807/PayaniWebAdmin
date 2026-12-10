@@ -7,7 +7,7 @@ import { CardModule } from 'primeng/card';
 import { InputOtpModule } from 'primeng/inputotp';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
-import { RequestOtpResponse } from '../../api/identity-api';
+import { RequestOtpResponse } from '@payani/shared/api/identity-api';
 import { AuthService } from '../../core/auth.service';
 import { LanguageCode, LanguageService, Languages } from '../../core/language.service';
 import { describeProblem } from '../../core/problem';

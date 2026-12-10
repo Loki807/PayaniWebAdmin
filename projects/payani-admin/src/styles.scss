@@ -144,3 +144,22 @@ h2 {
 .error {
   color: var(--p-red-600);
 }
+
+.template-text {
+  white-space: pre-wrap;
+  max-width: 36rem;
+}
+
+.error-text {
+  color: var(--p-red-600);
+}
+
+.warn-text {
+  color: var(--p-orange-600);
+}
+
+.grid-form.edit-form,
+.grid-form.test-form {
+  grid-template-columns: 1fr;
+  max-width: 40rem;
+}

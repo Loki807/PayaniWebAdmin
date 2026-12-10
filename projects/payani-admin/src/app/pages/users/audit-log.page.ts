@@ -5,7 +5,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { DatePickerModule } from 'primeng/datepicker';
 import { InputTextModule } from 'primeng/inputtext';
 import { TableLazyLoadEvent, TableModule } from 'primeng/table';
-import { AuditLogItem, IdentityApi } from '../../api/identity-api';
+import { AuditLogItem, IdentityApi } from '@payani/shared/api/identity-api';
 import { NotifyService } from '../../core/notify.service';
 
 /** Who did what: sign-ins, role changes, blocks and other admin actions. SuperAdmin only. */

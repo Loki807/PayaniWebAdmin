@@ -1,0 +1,351 @@
+<div class="container page">
+  @let current = active();
+  @if (!current) {
+    <div class="card empty">
+      <h1>{{ 'checkout.noHold' | translate }}</h1>
+      <a routerLink="/" class="button">{{ 'notFound.home' | translate }}</a>
+    </div>
+  } @else if (expired()) {
+    <div class="card empty">
+      <h1>{{ 'checkout.expiredTitle' | translate }}</h1>
+      <p class="muted">{{ 'checkout.expiredMessage' | translate }}</p>
+      <button type="button" class="button" (click)="chooseAgain()">
+        {{ 'checkout.chooseAgain' | translate }}
+      </button>
+    </div>
+  } @else {
+    <h1>{{ 'checkout.title' | translate }}</h1>
+    <div
+      class="alert"
+      [class.alert--warning]="secondsLeft() < 120"
+      [class.alert--info]="secondsLeft() >= 120"
+      role="timer"
+    >
+      {{ 'checkout.heldFor' | translate: { time: clock(secondsLeft()) } }}
+    </div>
+
+    <form class="layout-aside" (submit)="$event.preventDefault(); submit()" novalidate>
+      <div>
+        <section class="card">
+          <h2>{{ current.hold.price.fromStopName }} → {{ current.hold.price.toStopName }}</h2>
+          <p class="muted">
+            {{ current.quote.operatorName }} ·
+            {{ current.hold.price.departureUtc | lk: 'datetime' : language.current() }}
+          </p>
+          @if (current.quote.tripType !== SharedVan) {
+            <p class="small">
+              {{ 'checkout.seats' | translate: { seats: current.hold.seatNumbers.join(', ') } }}
+            </p>
+          }
+        </section>
+
+        @for (passenger of form.passengers; track $index; let index = $index) {
+          <fieldset class="card">
+            <legend>
+              @if (passenger.seatNumber) {
+                {{
+                  'checkout.passengerSeat'
+                    | translate: { number: index + 1, seat: passenger.seatNumber }
+                }}
+              } @else {
+                {{ 'checkout.passenger' | translate: { number: index + 1 } }}
+              }
+            </legend>
+            @if ((ok(saved) ?? []).length > 0) {
+              <label class="field saved">
+                <span class="field__label">{{ 'checkout.fromSaved' | translate }}</span>
+                <select (change)="fillFromSaved(index, $any($event.target).value)">
+                  <option value="">—</option>
+                  @for (item of ok(saved); track item.id) {
+                    <option [value]="item.id">{{ item.fullName }}</option>
+                  }
+                </select>
+              </label>
+            }
+            <div class="grid-2">
+              <label class="field">
+                <span class="field__label">{{ 'checkout.fullName' | translate }}</span>
+                <input
+                  type="text"
+                  autocomplete="name"
+                  [name]="'name' + index"
+                  [attr.name]="'name' + index"
+                  [(ngModel)]="passenger.fullName"
+                  [attr.aria-invalid]="!!problems()['passengers.' + index + '.fullName']"
+                />
+                @if (problems()['passengers.' + index + '.fullName']; as key) {
+                  <span class="field__error">{{ key | translate }}</span>
+                }
+              </label>
+              <label class="field">
+                <span class="field__label">{{ 'checkout.mobile' | translate }}</span>
+                <input
+                  type="tel"
+                  autocomplete="tel"
+                  placeholder="077 123 4567"
+                  [name]="'phone' + index"
+                  [attr.name]="'phone' + index"
+                  [(ngModel)]="passenger.phoneNumber"
+                  [attr.aria-invalid]="!!problems()['passengers.' + index + '.phoneNumber']"
+                />
+                <span class="field__hint">{{ 'checkout.mobileHint' | translate }}</span>
+                @if (problems()['passengers.' + index + '.phoneNumber']; as key) {
+                  <span class="field__error">{{ key | translate }}</span>
+                }
+              </label>
+            </div>
+            <div
+              class="field gender"
+              role="radiogroup"
+              [attr.aria-label]="'checkout.gender' | translate"
+            >
+              <span class="field__label">{{ 'checkout.gender' | translate }}</span>
+              <div class="row">
+                @for (gender of genders; track gender) {
+                  <label class="choice">
+                    <input
+                      type="radio"
+                      [name]="'gender' + index"
+                      [attr.name]="'gender' + index"
+                      [value]="gender"
+                      [(ngModel)]="passenger.gender"
+                    />
+                    {{ genderKey(gender) | translate }}
+                  </label>
+                }
+              </div>
+              @if (problems()['passengers.' + index + '.gender']; as key) {
+                <span class="field__error" [attr.aria-invalid]="true">{{ key | translate }}</span>
+              }
+            </div>
+          </fieldset>
+        }
+
+        @if (current.quote.from.points.length > 0 || current.quote.to.points.length > 0) {
+          <section class="card">
+            @if (current.quote.from.points.length > 0) {
+              <label class="field">
+                <span class="field__label">{{
+                  'checkout.pickup' | translate: { stop: current.quote.from.name }
+                }}</span>
+                <select name="pickup" [(ngModel)]="form.pickupPointId">
+                  <option [ngValue]="undefined">
+                    {{ 'checkout.atStop' | translate: { stop: current.quote.from.name } }}
+                  </option>
+                  @for (point of current.quote.from.points; track point.id) {
+                    <option [ngValue]="point.id">
+                      {{ point.name }}{{ point.landmark ? ' · ' + point.landmark : '' }}
+                    </option>
+                  }
+                </select>
+              </label>
+            }
+            @if (current.quote.to.points.length > 0) {
+              <label class="field drop">
+                <span class="field__label">{{
+                  'checkout.drop' | translate: { stop: current.quote.to.name }
+                }}</span>
+                <select name="drop" [(ngModel)]="form.dropPointId">
+                  <option [ngValue]="undefined">
+                    {{ 'checkout.atStop' | translate: { stop: current.quote.to.name } }}
+                  </option>
+                  @for (point of current.quote.to.points; track point.id) {
+                    <option [ngValue]="point.id">
+                      {{ point.name }}{{ point.landmark ? ' · ' + point.landmark : '' }}
+                    </option>
+                  }
+                </select>
+              </label>
+            }
+          </section>
+        }
+
+        <section class="card">
+          <h2>{{ 'checkout.contact' | translate }}</h2>
+          <p class="muted small">{{ 'checkout.contactHint' | translate }}</p>
+          <label class="check">
+            <input type="checkbox" name="someoneElse" [(ngModel)]="form.isForSomeoneElse" />
+            <span>
+              {{ 'checkout.forSomeoneElse' | translate }}
+              <span class="field__hint d-block">{{
+                'checkout.forSomeoneElseHint' | translate
+              }}</span>
+            </span>
+          </label>
+          <div class="grid-2 contact">
+            <label class="field">
+              <span class="field__label">{{ 'checkout.contactName' | translate }}</span>
+              <input
+                type="text"
+                name="contactName"
+                autocomplete="name"
+                [(ngModel)]="form.contactName"
+                [attr.aria-invalid]="!!problems()['contactName']"
+              />
+              @if (problems()['contactName']; as key) {
+                <span class="field__error">{{ key | translate }}</span>
+              }
+            </label>
+            <label class="field">
+              <span class="field__label">{{ 'checkout.contactPhone' | translate }}</span>
+              <input
+                type="tel"
+                name="contactPhone"
+                autocomplete="tel"
+                [(ngModel)]="form.contactPhone"
+                [attr.aria-invalid]="!!problems()['contactPhone']"
+              />
+              <span class="field__hint">{{ 'checkout.contactPhoneHint' | translate }}</span>
+              @if (problems()['contactPhone']; as key) {
+                <span class="field__error">{{ key | translate }}</span>
+              }
+            </label>
+            <label class="field">
+              <span class="field__label">{{ 'checkout.email' | translate }}</span>
+              <input
+                type="email"
+                name="contactEmail"
+                autocomplete="email"
+                [(ngModel)]="form.contactEmail"
+                [attr.aria-invalid]="!!problems()['contactEmail']"
+              />
+              <span class="field__hint">{{ 'checkout.emailHint' | translate }}</span>
+              @if (problems()['contactEmail']; as key) {
+                <span class="field__error">{{ key | translate }}</span>
+              }
+            </label>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>{{ 'checkout.payment' | translate }}</h2>
+          @if (options.isLoading()) {
+            <p class="muted">{{ 'common.loading' | translate }}</p>
+          } @else if (!cardOn() && !cashOn()) {
+            <div class="alert alert--warning">
+              @if (ok(options)?.cashEnabled) {
+                {{
+                  'checkout.cashOverLimit'
+                    | translate
+                      : {
+                          limit:
+                            (ok(options)!.cashLimitPerBooking | money: current.hold.price.currency),
+                        }
+                }}
+              } @else {
+                {{ 'checkout.noPayment' | translate }}
+              }
+            </div>
+          } @else {
+            <div class="stack methods">
+              <label class="choice">
+                <input
+                  type="radio"
+                  name="method"
+                  [checked]="method() === PaymentMethod.PayHere"
+                  [disabled]="!cardOn()"
+                  (change)="form.paymentMethod = PaymentMethod.PayHere"
+                />
+                <span>
+                  <strong>{{ 'payment.methodCard' | translate }}</strong>
+                  <span class="field__hint d-block">{{ 'checkout.cardDetail' | translate }}</span>
+                </span>
+              </label>
+              @if (ok(options)?.cashEnabled) {
+                <label class="choice">
+                  <input
+                    type="radio"
+                    name="method"
+                    [checked]="method() === PaymentMethod.CashToDriver"
+                    [disabled]="!cashOn()"
+                    (change)="form.paymentMethod = PaymentMethod.CashToDriver"
+                  />
+                  <span>
+                    <strong>{{ 'payment.methodCash' | translate }}</strong>
+                    <span class="field__hint d-block">
+                      @if (cashOn()) {
+                        {{ 'checkout.cashDetail' | translate }}
+                      } @else {
+                        {{
+                          'checkout.cashOverLimit'
+                            | translate
+                              : {
+                                  limit:
+                                    (ok(options)!.cashLimitPerBooking
+                                    | money: current.hold.price.currency),
+                                }
+                        }}
+                      }
+                    </span>
+                  </span>
+                </label>
+              }
+            </div>
+          }
+          <label class="field promo">
+            <span class="field__label">{{ 'checkout.promo' | translate }}</span>
+            <input
+              type="text"
+              name="promo"
+              autocapitalize="characters"
+              [(ngModel)]="form.promoCode"
+              [attr.aria-invalid]="!!problems()['promoCode']"
+            />
+            <span class="field__hint">{{ 'checkout.promoHint' | translate }}</span>
+            @if (problems()['promoCode']; as key) {
+              <span class="field__error">{{ key | translate }}</span>
+            }
+          </label>
+        </section>
+
+        <section class="card">
+          <h2>{{ 'trip.refundPolicy' | translate }}</h2>
+          <pw-refund-rules [rules]="current.quote.refundRules" />
+        </section>
+      </div>
+
+      <aside class="card summary-card">
+        <dl class="summary">
+          <dt>
+            {{
+              (current.hold.seatNumbers.length === 1 ? 'checkout.faresOne' : 'checkout.fares')
+                | translate: { count: current.hold.seatNumbers.length }
+            }}
+          </dt>
+          <dd>{{ current.hold.price.seatSubtotal | money: current.hold.price.currency }}</dd>
+          @if (current.hold.price.bookingFee > 0) {
+            <dt>{{ 'checkout.bookingFee' | translate }}</dt>
+            <dd>{{ current.hold.price.bookingFee | money: current.hold.price.currency }}</dd>
+          }
+          <dt class="summary__total">{{ 'checkout.total' | translate }}</dt>
+          <dd class="summary__total">{{ total() | money: current.hold.price.currency }}</dd>
+        </dl>
+        @if (error(); as message) {
+          <p class="alert alert--danger" role="alert">{{ message }}</p>
+        }
+        <button
+          type="submit"
+          class="button button--block"
+          [disabled]="submitting() || (!cardOn() && !cashOn())"
+        >
+          @if (submitting()) {
+            {{ 'common.loading' | translate }}
+          } @else if (method() === PaymentMethod.CashToDriver) {
+            {{ 'checkout.bookCash' | translate }}
+          } @else {
+            {{
+              'checkout.pay' | translate: { amount: (total() | money: current.hold.price.currency) }
+            }}
+          }
+        </button>
+        <button
+          type="button"
+          class="button button--ghost button--block release"
+          (click)="release()"
+        >
+          {{ 'checkout.release' | translate }}
+        </button>
+      </aside>
+    </form>
+  }
+</div>

@@ -1,5 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { AdminRouteListItem, OperatorResponse, TripApi } from '../../api/trip-api';
+import { AdminRouteListItem, OperatorResponse, TripApi } from '@payani/shared/api/trip-api';
 
 /** Operators and routes for the filter drop-downs, loaded once per page. */
 @Injectable()

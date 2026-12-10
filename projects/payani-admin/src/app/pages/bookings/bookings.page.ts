@@ -19,7 +19,7 @@ import {
   BookingStatus,
   PaymentMethod,
   PaymentState,
-} from '../../api/booking-api';
+} from '@payani/shared/api/booking-api';
 import { AuthService } from '../../core/auth.service';
 import {
   bookingStatusKey,

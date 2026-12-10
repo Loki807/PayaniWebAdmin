@@ -11,7 +11,7 @@ import {
   PaymentMethod,
   PaymentState,
   TripType,
-} from '../../api/booking-api';
+} from '@payani/shared/api/booking-api';
 import { AuthService } from '../../core/auth.service';
 import { Roles } from '../../core/roles';
 import { anyRoute, jsonBlob, settle } from '../../testing/fixtures';
@@ -40,6 +40,7 @@ function booking(overrides: Partial<BookingResponse> = {}): BookingResponse {
     refundAmount: 0,
     refundRules: [],
     passengers: [],
+    canReview: false,
     ...overrides,
   };
 }

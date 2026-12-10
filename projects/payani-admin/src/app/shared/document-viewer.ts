@@ -4,7 +4,7 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { TranslatePipe } from '@ngx-translate/core';
 import { DialogModule } from 'primeng/dialog';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
-import { DocumentResponse } from '../api/fleet-api';
+import { DocumentResponse } from '@payani/shared/api/fleet-api';
 import { NotifyService } from '../core/notify.service';
 import { environment } from '../../environments/environment';
 import { documentTypeKey } from '../core/labels';

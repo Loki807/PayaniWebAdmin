@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { DocumentResponse, FleetApi } from '../../api/fleet-api';
+import { DocumentResponse, FleetApi } from '@payani/shared/api/fleet-api';
 import { NotifyService } from '../../core/notify.service';
 import { DocumentTable } from '../../shared/document-table';
 

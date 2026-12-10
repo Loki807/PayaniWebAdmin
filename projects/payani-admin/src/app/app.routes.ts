@@ -114,6 +114,13 @@ export const routes: Routes = [
           import('./pages/payments/payment-settings.page').then((m) => m.PaymentSettingsPage),
       },
       {
+        path: 'notifications',
+        canActivate: [roleGuard],
+        data: { roles: Can.admin },
+        loadComponent: () =>
+          import('./pages/notifications/notifications.page').then((m) => m.NotificationsPage),
+      },
+      {
         path: 'pricing',
         loadComponent: () => import('./pages/pricing/pricing.page').then((m) => m.PricingPage),
       },

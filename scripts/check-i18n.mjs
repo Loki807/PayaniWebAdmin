@@ -1,34 +1,79 @@
-// Checks that every translation key written literally in the admin source exists in en, ta and si.
+// Checks that every translation key written literally in the source exists in en, ta and si, for the admin panel
+// and the customer website. Keys built at run time (for example 'results.' + time) are covered by unit tests.
 // Run: node scripts/check-i18n.mjs
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
-const root = 'projects/payani-admin';
-const namespaces = [
-  'app',
-  'auth',
-  'nav',
-  'common',
-  'dashboard',
-  'documents',
-  'review',
-  'owner',
-  'vehicle',
-  'driver',
-  'stops',
-  'routes',
-  'layouts',
-  'schedules',
-  'trips',
-  'transfers',
-  'pricing',
-  'users',
-  'roles',
-  'audit',
-  'errors',
-  'enums',
+const apps = [
+  {
+    name: 'payani-admin',
+    source: 'projects/payani-admin/src/app',
+    translations: 'projects/payani-admin/public/i18n',
+    namespaces: [
+      'app',
+      'auth',
+      'nav',
+      'common',
+      'dashboard',
+      'documents',
+      'review',
+      'owner',
+      'vehicle',
+      'driver',
+      'stops',
+      'routes',
+      'layouts',
+      'schedules',
+      'trips',
+      'transfers',
+      'pricing',
+      'users',
+      'roles',
+      'audit',
+      'errors',
+      'enums',
+      'notifications',
+    ],
+  },
+  {
+    name: 'payani-web',
+    source: 'projects/payani-web/src/app',
+    translations: 'projects/payani-web/src/i18n',
+    namespaces: [
+      'account',
+      'auth',
+      'booking',
+      'bookings',
+      'cancel',
+      'checkout',
+      'common',
+      'errors',
+      'footer',
+      'gender',
+      'hire',
+      'home',
+      'info',
+      'nav',
+      'notFound',
+      'passengers',
+      'pay',
+      'payment',
+      'profile',
+      'refund',
+      'results',
+      'review',
+      'routes',
+      'search',
+      'seats',
+      'status',
+      'ticket',
+      'trip',
+      'tripType',
+      'validation',
+      'vehicle',
+    ],
+  },
 ];
-const keyPattern = new RegExp(`['\`]((?:${namespaces.join('|')})(?:\\.[A-Za-z0-9]+)+)['\`]`, 'g');
 
 function files(dir) {
   return readdirSync(dir).flatMap((name) => {
@@ -38,27 +83,39 @@ function files(dir) {
   });
 }
 
-const used = new Set();
-for (const file of files(join(root, 'src/app'))) {
-  for (const match of readFileSync(file, 'utf8').matchAll(keyPattern)) used.add(match[1]);
-}
-
 const lookup = (tree, key) =>
   key
     .split('.')
     .reduce((node, part) => (node && typeof node === 'object' ? node[part] : undefined), tree);
+
 let missing = 0;
-for (const lang of ['en', 'ta', 'si']) {
-  const tree = JSON.parse(readFileSync(join(root, 'public/i18n', `${lang}.json`), 'utf8'));
-  for (const key of used) {
-    // Prefixes passed to enumOptions() are objects, not strings.
-    const value = lookup(tree, key);
-    if (value === undefined) {
-      console.error(`${lang}: missing ${key}`);
-      missing++;
+for (const app of apps) {
+  const keyPattern = new RegExp(
+    `['\`]((?:${app.namespaces.join('|')})(?:\\.[A-Za-z0-9_]+)+)['\`]`,
+    'g',
+  );
+  const used = new Set();
+  for (const file of files(app.source)) {
+    const text = readFileSync(file, 'utf8');
+    for (const match of text.matchAll(keyPattern)) {
+      // Backend error codes passed to hasCode() look like keys but are not texts.
+      if (!/hasCode\([^,]*,\s*$/.test(text.slice(Math.max(0, match.index - 40), match.index)))
+        used.add(match[1]);
     }
   }
+
+  for (const lang of ['en', 'ta', 'si']) {
+    const tree = JSON.parse(readFileSync(join(app.translations, `${lang}.json`), 'utf8'));
+    for (const key of used) {
+      // Prefixes passed to enumOptions() (admin) are groups, not strings; both count as present.
+      if (lookup(tree, key) === undefined) {
+        console.error(`${app.name} ${lang}: missing ${key}`);
+        missing++;
+      }
+    }
+  }
+  console.log(`${app.name}: ${used.size} keys used.`);
 }
 
-console.log(`${used.size} keys used; ${missing} missing.`);
+console.log(`${missing} missing.`);
 process.exit(missing ? 1 : 0);

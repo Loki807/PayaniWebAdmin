@@ -1,0 +1,284 @@
+<div class="container page narrow">
+  <h1>{{ 'hire.title' | translate }}</h1>
+  <p class="muted">{{ 'search.hireText' | translate }}</p>
+
+  @let f = form();
+  <div class="tabs" role="tablist">
+    <button
+      type="button"
+      role="tab"
+      [attr.aria-selected]="f.tripType === Airport"
+      (click)="chooseType(Airport)"
+    >
+      {{ 'tripType.airport' | translate }}
+    </button>
+    <button
+      type="button"
+      role="tab"
+      [attr.aria-selected]="f.tripType === PrivateHire"
+      (click)="chooseType(PrivateHire)"
+    >
+      {{ 'tripType.privateHire' | translate }}
+    </button>
+  </div>
+
+  <form (submit)="$event.preventDefault(); submit()" novalidate>
+    @if (isAirport()) {
+      <section class="card stack">
+        <div class="row" role="radiogroup">
+          <label class="choice">
+            <input
+              type="radio"
+              name="direction"
+              [checked]="f.direction === FromAirport"
+              (change)="update({ direction: FromAirport })"
+            />
+            {{ 'hire.fromAirport' | translate }}
+          </label>
+          <label class="choice">
+            <input
+              type="radio"
+              name="direction"
+              [checked]="f.direction === ToAirport"
+              (change)="update({ direction: ToAirport })"
+            />
+            {{ 'hire.toAirport' | translate }}
+          </label>
+        </div>
+        @if ((ok(airports) ?? []).length === 0 && !airports.isLoading()) {
+          <p class="alert alert--warning">{{ 'hire.noAirports' | translate }}</p>
+        } @else {
+          <div class="row" role="radiogroup" [attr.aria-label]="'hire.airport' | translate">
+            @for (airport of ok(airports); track airport.id) {
+              <label class="choice">
+                <input
+                  type="radio"
+                  name="airport"
+                  [checked]="f.airportStopId === airport.id"
+                  (change)="chooseAirport(airport)"
+                />
+                {{ airport.name }}
+                @if (airport.airportCode) {
+                  ({{ airport.airportCode }})
+                }
+              </label>
+            }
+          </div>
+        }
+        <label class="field">
+          <span class="field__label">{{ 'hire.flight' | translate }}</span>
+          <input
+            type="text"
+            name="flight"
+            maxlength="10"
+            placeholder="UL225"
+            [ngModel]="f.flightNumber"
+            (ngModelChange)="update({ flightNumber: $event })"
+          />
+        </label>
+      </section>
+    }
+
+    <section class="card stack">
+      @if (!isAirport() || f.direction === ToAirport) {
+        <label class="field">
+          <span class="field__label">{{ 'hire.pickup' | translate }}</span>
+          <input
+            type="text"
+            name="pickup"
+            maxlength="300"
+            [ngModel]="f.pickupAddress"
+            (ngModelChange)="update({ pickupAddress: $event })"
+          />
+          <span class="field__hint">{{ 'hire.addressHint' | translate }}</span>
+        </label>
+      }
+      @if (!isAirport() || f.direction === FromAirport) {
+        <label class="field">
+          <span class="field__label">{{ 'hire.drop' | translate }}</span>
+          <input
+            type="text"
+            name="drop"
+            maxlength="300"
+            [ngModel]="f.dropAddress"
+            (ngModelChange)="update({ dropAddress: $event })"
+          />
+          <span class="field__hint">{{ 'hire.addressHint' | translate }}</span>
+        </label>
+      }
+      <div class="grid-2">
+        <label class="field">
+          <span class="field__label">{{ 'hire.date' | translate }}</span>
+          <input
+            type="date"
+            name="date"
+            [min]="earliest.isoDate"
+            [ngModel]="f.isoDate"
+            (ngModelChange)="update({ isoDate: $event })"
+          />
+        </label>
+        <label class="field">
+          <span class="field__label">{{ 'hire.time' | translate }}</span>
+          <input
+            type="time"
+            name="time"
+            step="900"
+            [ngModel]="f.time"
+            (ngModelChange)="update({ time: $event })"
+          />
+        </label>
+      </div>
+      <p class="muted small">{{ 'hire.leadTime' | translate }}</p>
+      <div class="grid-2">
+        <label class="field">
+          <span class="field__label">{{ 'hire.passengers' | translate }}</span>
+          <input
+            type="number"
+            name="passengers"
+            min="1"
+            max="60"
+            [ngModel]="f.passengerCount"
+            (ngModelChange)="
+              update({ passengerCount: number($event, 1, 60), transferRate: undefined })
+            "
+          />
+        </label>
+        <label class="field">
+          <span class="field__label">{{ 'hire.luggage' | translate }}</span>
+          <input
+            type="number"
+            name="luggage"
+            min="0"
+            max="60"
+            [ngModel]="f.luggageCount"
+            (ngModelChange)="update({ luggageCount: number($event, 0, 60) })"
+          />
+        </label>
+      </div>
+    </section>
+
+    @if (isAirport() && (ok(rates) ?? []).length > 0) {
+      <section class="card stack">
+        <div>
+          <h2>{{ 'hire.fixedTitle' | translate }}</h2>
+          <p class="muted small">{{ 'hire.fixedIntro' | translate }}</p>
+        </div>
+        <label class="choice">
+          <input
+            type="radio"
+            name="rate"
+            [checked]="!f.transferRate"
+            (change)="update({ transferRate: undefined })"
+          />
+          <span>
+            <strong>{{ 'hire.askOperators' | translate }}</strong>
+            <span class="field__hint d-block">{{ 'hire.askOperatorsDetail' | translate }}</span>
+          </span>
+        </label>
+        @for (rate of ok(rates); track rate.id) {
+          <label class="choice">
+            <input
+              type="radio"
+              name="rate"
+              [checked]="f.transferRate?.id === rate.id"
+              (change)="chooseRate(rate.id)"
+            />
+            <span class="rate">
+              <span>
+                <strong>{{ rate.destination }}</strong>
+                <span class="field__hint d-block">
+                  {{ rate.operatorName }} · {{ vehicleTypeKey(rate.vehicleType) | translate }} ·
+                  {{ 'hire.upTo' | translate: { count: rate.maxPassengers } }}
+                  @if (rate.hasAirConditioning) {
+                    · {{ 'results.ac' | translate }}
+                  }
+                </span>
+              </span>
+              <strong class="price">{{ rate.price | money: rate.currency }}</strong>
+            </span>
+          </label>
+        }
+      </section>
+    }
+
+    @if (!f.transferRate) {
+      <section class="card stack">
+        <span class="field__label">{{ 'hire.vehicle' | translate }}</span>
+        <div class="row" role="radiogroup" [attr.aria-label]="'hire.vehicle' | translate">
+          @for (type of vehicleTypes; track type) {
+            <label class="choice">
+              <input
+                type="radio"
+                name="vehicle"
+                [checked]="f.vehicleType === type"
+                (change)="update({ vehicleType: type })"
+              />
+              {{ vehicleTypeKey(type) | translate }}
+            </label>
+          }
+        </div>
+        <label class="check">
+          <input
+            type="checkbox"
+            name="ac"
+            [checked]="f.needsAirConditioning"
+            (change)="update({ needsAirConditioning: $any($event.target).checked })"
+          />
+          <span>{{ 'hire.airConditioning' | translate }}</span>
+        </label>
+      </section>
+    }
+
+    <section class="card stack">
+      <h2>{{ 'hire.contact' | translate }}</h2>
+      <div class="grid-2">
+        <label class="field">
+          <span class="field__label">{{ 'checkout.contactName' | translate }}</span>
+          <input
+            type="text"
+            name="contactName"
+            autocomplete="name"
+            [ngModel]="f.contactName"
+            (ngModelChange)="update({ contactName: $event })"
+          />
+        </label>
+        <label class="field">
+          <span class="field__label">{{ 'checkout.contactPhone' | translate }}</span>
+          <input
+            type="tel"
+            name="contactPhone"
+            autocomplete="tel"
+            [ngModel]="f.contactPhone"
+            (ngModelChange)="update({ contactPhone: $event })"
+          />
+        </label>
+      </div>
+      <label class="field">
+        <span class="field__label">{{ 'hire.notes' | translate }}</span>
+        <textarea
+          name="notes"
+          rows="3"
+          maxlength="500"
+          [placeholder]="'hire.notesHint' | translate"
+          [ngModel]="f.notes"
+          (ngModelChange)="update({ notes: $event })"
+        ></textarea>
+      </label>
+    </section>
+
+    @if (error(); as message) {
+      <p class="alert alert--danger" role="alert">{{ message }}</p>
+    }
+    @if (!auth.isSignedIn()) {
+      <p class="alert alert--info">
+        {{ 'hire.signInMessage' | translate }}
+        <a [routerLink]="['/sign-in']" [queryParams]="{ next: '/hire' }">{{
+          'auth.signIn' | translate
+        }}</a>
+      </p>
+    }
+    <button type="submit" class="button button--block" [disabled]="sending()">
+      {{ (f.transferRate ? 'hire.bookFixed' : 'hire.askQuotes') | translate }}
+    </button>
+  </form>
+</div>

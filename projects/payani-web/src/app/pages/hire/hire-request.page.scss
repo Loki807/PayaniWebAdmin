@@ -1,0 +1,34 @@
+.back {
+  display: inline-block;
+  margin-bottom: 0.75rem;
+}
+.notes {
+  margin: 0.75rem 0 0;
+}
+.waiting {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  p {
+    margin: 0.25rem 0 0;
+  }
+}
+.quote {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  p {
+    margin: 0;
+  }
+  .button {
+    align-self: flex-start;
+  }
+}
+.price {
+  font-size: 1.2rem;
+  color: var(--primary-dark);
+}
+.cancel {
+  color: var(--danger);
+  border-color: var(--danger);
+}

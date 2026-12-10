@@ -13,7 +13,7 @@ import {
   FleetApi,
   OwnerType,
   ReviewStatus,
-} from '../../api/fleet-api';
+} from '@payani/shared/api/fleet-api';
 import { AuthService } from '../../core/auth.service';
 import { documentTypeKey, reviewStatusKey, reviewStatusSeverity } from '../../core/labels';
 import { NotifyService } from '../../core/notify.service';

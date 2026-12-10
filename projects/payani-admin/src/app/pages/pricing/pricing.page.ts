@@ -24,7 +24,7 @@ import {
   PricingRuleResponse,
   TripApi,
   TripType,
-} from '../../api/trip-api';
+} from '@payani/shared/api/trip-api';
 import { AuthService } from '../../core/auth.service';
 import {
   adjustmentTypeKey,

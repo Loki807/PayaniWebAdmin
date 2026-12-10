@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { IDENTITY_API_BASE_URL } from '../api/identity-api';
+import { IDENTITY_API_BASE_URL } from '@payani/shared/api/identity-api';
 import { anyRoute, jsonBlob, makeAuthResponse, settle } from '../testing/fixtures';
 import { AuthService } from './auth.service';
 import { Roles } from './roles';

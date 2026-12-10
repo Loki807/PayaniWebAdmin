@@ -1,0 +1,76 @@
+<a class="skip-link" href="#main">{{ 'nav.skip' | translate }}</a>
+<header class="header">
+  <div class="container header__inner">
+    <a routerLink="/" class="logo" aria-label="Payani">
+      <span class="logo__mark" aria-hidden="true">P</span>
+      <span class="logo__text">Payani</span>
+    </a>
+
+    <button
+      type="button"
+      class="menu-button"
+      [attr.aria-expanded]="menuOpen()"
+      aria-controls="site-nav"
+      (click)="menuOpen.set(!menuOpen())"
+    >
+      <span class="sr-only">{{ 'nav.menu' | translate }}</span>
+      <span aria-hidden="true">☰</span>
+    </button>
+
+    <nav
+      id="site-nav"
+      class="nav"
+      [class.nav--open]="menuOpen()"
+      [attr.aria-label]="'nav.main' | translate"
+    >
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+        {{ 'nav.search' | translate }}
+      </a>
+      <a routerLink="/hire" routerLinkActive="active">{{ 'nav.hire' | translate }}</a>
+      <a routerLink="/routes" routerLinkActive="active">{{ 'nav.routes' | translate }}</a>
+      <a routerLink="/bookings" routerLinkActive="active">{{ 'nav.bookings' | translate }}</a>
+      @if (auth.isSignedIn()) {
+        <a routerLink="/account" routerLinkActive="active">{{ 'nav.account' | translate }}</a>
+      } @else {
+        <a routerLink="/sign-in" routerLinkActive="active" class="nav__cta">{{
+          'auth.signIn' | translate
+        }}</a>
+      }
+      <label class="language">
+        <span class="sr-only">{{ 'profile.language' | translate }}</span>
+        <select [value]="language.current()" (change)="changeLanguage($any($event.target).value)">
+          @for (item of languages; track item.code) {
+            <option [value]="item.code" [selected]="item.code === language.current()">
+              {{ item.label }}
+            </option>
+          }
+        </select>
+      </label>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="main">
+  <router-outlet />
+</main>
+
+<footer class="footer">
+  <div class="container footer__inner">
+    <div>
+      <p class="footer__brand">Payani</p>
+      <p class="muted">{{ 'footer.tagline' | translate }}</p>
+    </div>
+    <nav class="footer__links" [attr.aria-label]="'nav.footer' | translate">
+      <a routerLink="/about">{{ 'info.about.title' | translate }}</a>
+      <a routerLink="/faq">{{ 'info.faq.title' | translate }}</a>
+      <a routerLink="/contact">{{ 'info.contact.title' | translate }}</a>
+      <a routerLink="/routes">{{ 'nav.routes' | translate }}</a>
+      <a routerLink="/terms">{{ 'info.terms.title' | translate }}</a>
+      <a routerLink="/privacy">{{ 'info.privacy.title' | translate }}</a>
+      <a routerLink="/refunds">{{ 'info.refunds.title' | translate }}</a>
+    </nav>
+  </div>
+  <div class="container footer__legal muted small">
+    © {{ year }} Payani · <a [href]="'mailto:' + site.supportEmail">{{ site.supportEmail }}</a>
+  </div>
+</footer>

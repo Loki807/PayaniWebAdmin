@@ -2061,7 +2061,7 @@
             }
           }
         },
-        "additionalProperties": { }
+        "additionalProperties": {}
       },
       "OwnerResponse": {
         "required": [
@@ -2361,7 +2361,7 @@
             "nullable": true
           }
         },
-        "additionalProperties": { }
+        "additionalProperties": {}
       },
       "ReasonRequest": {
         "required": [
@@ -2714,7 +2714,7 @@
   },
   "security": [
     {
-      "Bearer": [ ]
+      "Bearer": []
     }
   ],
   "tags": [

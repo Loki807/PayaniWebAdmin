@@ -9,7 +9,7 @@ import { InputNumberModule } from 'primeng/inputnumber';
 import { SelectModule } from 'primeng/select';
 import { TableLazyLoadEvent, TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
-import { TripApi, TripDetail, TripListItem, TripStatus } from '../../api/trip-api';
+import { TripApi, TripDetail, TripListItem, TripStatus } from '@payani/shared/api/trip-api';
 import { AuthService } from '../../core/auth.service';
 import {
   enumOptions,

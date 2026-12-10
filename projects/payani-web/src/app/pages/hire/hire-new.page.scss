@@ -1,0 +1,16 @@
+.stack h2 {
+  margin: 0;
+}
+.d-block {
+  display: block;
+}
+.rate {
+  display: flex;
+  flex: 1;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.price {
+  color: var(--primary-dark);
+  white-space: nowrap;
+}

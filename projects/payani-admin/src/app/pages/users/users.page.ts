@@ -9,7 +9,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { TableLazyLoadEvent, TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
-import { IdentityApi, UserStatus, UserSummary } from '../../api/identity-api';
+import { IdentityApi, UserStatus, UserSummary } from '@payani/shared/api/identity-api';
 import { AuthService } from '../../core/auth.service';
 import { NotifyService } from '../../core/notify.service';
 import { AllAdminRoles, AdminRole, Can } from '../../core/roles';
