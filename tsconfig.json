@@ -12,7 +12,10 @@
     "experimentalDecorators": true,
     "importHelpers": true,
     "target": "ES2022",
-    "module": "preserve"
+    "module": "preserve",
+    "paths": {
+      "@payani/shared/*": ["./projects/shared/*"]
+    }
   },
   "angularCompilerOptions": {
     "enableI18nLegacyMessageIdFormat": false,
@@ -26,6 +29,12 @@
     },
     {
       "path": "./projects/payani-admin/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/payani-web/tsconfig.app.json"
+    },
+    {
+      "path": "./projects/payani-web/tsconfig.spec.json"
     }
   ]
 }

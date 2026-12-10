@@ -149,6 +149,11 @@
       "Expired": "කල් ඉකුත්",
       "Pending": "ගෙවීම බලාපොරොත්තුවෙන්"
     },
+    "channel": {
+      "Email": "විද්‍යුත් තැපෑල",
+      "Push": "දැනුම්දීම",
+      "Sms": "SMS"
+    },
     "days": {
       "Daily": "දිනපතා",
       "Friday": "සිකු",
@@ -177,6 +182,11 @@
       "VehiclePhoto": "වාහන ඡායාරූපය",
       "VehicleRegistration": "වාහන ලියාපදිංචිය"
     },
+    "language": {
+      "English": "ඉංග්‍රීසි",
+      "Sinhala": "සිංහල",
+      "Tamil": "දෙමළ"
+    },
     "ledgerType": {
       "Adjustment": "ගැලපීම",
       "CashCollected": "මුදල් ලැබුණා",
@@ -184,6 +194,12 @@
       "Fare": "ගාස්තුව",
       "Payout": "ගෙවීම් නිකුතුව",
       "Refund": "ආපසු ගෙවීම"
+    },
+    "messageStatus": {
+      "Delivered": "ලැබුණි",
+      "Failed": "අසාර්ථකයි",
+      "Queued": "රැඳී ඇත",
+      "Sent": "යවන ලදී"
     },
     "paymentMethod": {
       "CashToDriver": "රියදුරුට මුදල්",
@@ -283,6 +299,7 @@
     "documents": "ලේඛන",
     "drivers": "රියදුරන්",
     "network": "ජාලය",
+    "notifications": "දැනුම්දීම්",
     "operations": "මෙහෙයුම්",
     "overview": "දළ විශ්ලේෂණය",
     "owners": "හිමිකරුවන්",
@@ -298,6 +315,51 @@
     "trips": "ගමන්",
     "users": "පරිශීලකයින්",
     "vehicles": "වාහන"
+  },
+  "notifications": {
+    "active": "මෙම පණිවිඩය යවන්න",
+    "attempts": "උත්සාහ {{count}}",
+    "channel": "මාධ්‍යය",
+    "created": "සාදන ලදී",
+    "editTitle": "වචන සංස්කරණය කරන්න",
+    "email": "විද්‍යුත් තැපැල් ලිපිනය",
+    "error": "දෝෂය",
+    "keys": {
+      "booking_cancelled": "වෙන්කිරීම අවලංගුයි",
+      "booking_confirmed": "වෙන්කිරීම තහවුරුයි",
+      "hire_quote": "නව කුලී මිල ගණන",
+      "otp_login": "පිවිසුම් කේතය",
+      "trip_reminder": "ගමන් සිහිකැඳවීම",
+      "trip_started": "ගමන ආරම්භ විය"
+    },
+    "language": "භාෂාව",
+    "manual": "අතින්",
+    "message": "පණිවිඩය",
+    "messageTitle": "පණිවිඩය",
+    "messages": "යැවූ පණිවිඩ",
+    "missing": "නව පෙළෙහි නැති දේ: {{names}}",
+    "noMessages": "පණිවිඩ නැත",
+    "off": "අක්‍රියයි",
+    "phone": "ජංගම දුරකථන අංකය",
+    "placeholders": "භාවිත කළ හැක:",
+    "provider": "සපයන්නාගේ අංකය",
+    "providerId": "සපයන්නා පිළිගත්තා: {{id}}",
+    "recipient": "ලබන්නා",
+    "resend": "නැවත යවන්න",
+    "resendFailed": "නැවත යැවීම අසාර්ථකයි; පණිවිඩයේ දෝෂය බලන්න",
+    "resent": "නැවත යවන ලදී",
+    "saved": "වචන සුරකින ලදී",
+    "searchPlaceholder": "දුරකථනය, විද්‍යුත් තැපෑල හෝ වෙන්කිරීම් අංකය",
+    "send": "යවන්න",
+    "sent": "යවන ලදී",
+    "smsParts": "SMS කොටස් {{count}}",
+    "subject": "මාතෘකාව",
+    "templates": "පණිවිඩ වචන",
+    "templatesIntro": "පාරිභෝගිකයින්ට ලැබෙන SMS, දැනුම්දීම් සහ විද්‍යුත් තැපැල් පෙළ, එක් එක් භාෂාවෙන්. {{ }} තුළ ඇති වචන සෑම පණිවිඩයකටම පුරවනු ලැබේ.",
+    "test": "පරීක්ෂණ පණිවිඩය",
+    "testIntro": "Text.lk හෝ SMTP සැකසුම් පරීක්ෂා කිරීමට පරීක්ෂණ SMS හෝ විද්‍යුත් තැපෑලක් යවන්න.",
+    "text": "පෙළ",
+    "unknown": "මෙම පණිවිඩයේ නොමැත: {{names}}"
   },
   "owner": {
     "address": "ලිපිනය",

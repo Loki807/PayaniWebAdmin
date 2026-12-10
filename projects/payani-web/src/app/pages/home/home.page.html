@@ -1,0 +1,64 @@
+<section class="hero">
+  <div class="container hero__inner">
+    <div class="hero__text">
+      <h1>{{ 'search.heading' | translate }}</h1>
+      <p class="hero__lead">{{ 'home.lead' | translate }}</p>
+    </div>
+    <div class="card hero__form">
+      <pw-search-form />
+    </div>
+  </div>
+</section>
+
+<section class="container page">
+  <div class="grid-2">
+    <a routerLink="/hire" class="card tile">
+      <span class="tile__icon" aria-hidden="true">🚐</span>
+      <h2>{{ 'search.hireTitle' | translate }}</h2>
+      <p class="muted">{{ 'search.hireText' | translate }}</p>
+    </a>
+    <a routerLink="/bookings" class="card tile">
+      <span class="tile__icon" aria-hidden="true">🎫</span>
+      <h2>{{ 'home.ticketsTitle' | translate }}</h2>
+      <p class="muted">{{ 'home.ticketsText' | translate }}</p>
+    </a>
+  </div>
+</section>
+
+<section class="container page">
+  <h2>{{ 'home.whyTitle' | translate }}</h2>
+  <div class="why">
+    <div>
+      <h3>{{ 'home.why1Title' | translate }}</h3>
+      <p class="muted">{{ 'home.why1Text' | translate }}</p>
+    </div>
+    <div>
+      <h3>{{ 'home.why2Title' | translate }}</h3>
+      <p class="muted">{{ 'home.why2Text' | translate }}</p>
+    </div>
+    <div>
+      <h3>{{ 'home.why3Title' | translate }}</h3>
+      <p class="muted">{{ 'home.why3Text' | translate }}</p>
+    </div>
+    <div>
+      <h3>{{ 'home.why4Title' | translate }}</h3>
+      <p class="muted">{{ 'home.why4Text' | translate }}</p>
+    </div>
+  </div>
+</section>
+
+@if (popular().length > 0) {
+  <section class="container page">
+    <div class="spread">
+      <h2>{{ 'home.popularRoutes' | translate }}</h2>
+      <a routerLink="/routes">{{ 'home.allRoutes' | translate }}</a>
+    </div>
+    <ul class="route-list">
+      @for (route of popular(); track route.id) {
+        <li>
+          <a [routerLink]="routeLink(route)">{{ route.from.name }} → {{ route.to.name }}</a>
+        </li>
+      }
+    </ul>
+  </section>
+}

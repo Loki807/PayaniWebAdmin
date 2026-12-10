@@ -6,7 +6,12 @@ import { ButtonModule } from 'primeng/button';
 import { SelectModule } from 'primeng/select';
 import { TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
-import { AdminStopResponse, StopType, TransferRateResponse, TripApi } from '../../api/trip-api';
+import {
+  AdminStopResponse,
+  StopType,
+  TransferRateResponse,
+  TripApi,
+} from '@payani/shared/api/trip-api';
 import { AuthService } from '../../core/auth.service';
 import { vehicleTypeKey } from '../../core/labels';
 import { NotifyService } from '../../core/notify.service';

@@ -65,7 +65,7 @@
       "templateDirectory": null,
       "serviceHost": null,
       "serviceSchemes": null,
-      "output": "../projects/payani-admin/src/app/api/booking-api.ts",
+      "output": "../projects/shared/api/booking-api.ts",
       "newLineBehavior": "LF"
     }
   }

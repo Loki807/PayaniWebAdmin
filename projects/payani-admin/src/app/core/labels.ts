@@ -1,6 +1,6 @@
-import { BookingStatus, PaymentMethod, PaymentState } from '../api/booking-api';
-import { ReviewStatus, DocumentStatus, DocumentType } from '../api/fleet-api';
-import { LedgerEntryType, PaymentStatus, RefundStatus } from '../api/payment-api';
+import { BookingStatus, PaymentMethod, PaymentState } from '@payani/shared/api/booking-api';
+import { ReviewStatus, DocumentStatus, DocumentType } from '@payani/shared/api/fleet-api';
+import { LedgerEntryType, PaymentStatus, RefundStatus } from '@payani/shared/api/payment-api';
 import {
   TripStatus,
   TripType,
@@ -8,7 +8,7 @@ import {
   StopType,
   VehicleType,
   PriceAdjustmentType,
-} from '../api/trip-api';
+} from '@payani/shared/api/trip-api';
 
 /** Translation keys and tag colours for enum values. */
 export const reviewStatusKey = (status: ReviewStatus) =>

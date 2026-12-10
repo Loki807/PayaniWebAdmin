@@ -1,0 +1,294 @@
+<div class="container page narrow">
+  <a routerLink="/bookings" class="back">← {{ 'nav.bookings' | translate }}</a>
+  <pw-state
+    [loading]="booking.isLoading() && !booking.hasValue()"
+    [error]="error()"
+    (retry)="booking.reload()"
+  />
+
+  @if (ok(booking); as b) {
+    @if (fresh() === '1' && b.status === Confirmed) {
+      <div class="alert alert--success">
+        <strong>{{ 'booking.confirmedTitle' | translate }}</strong>
+        {{ 'booking.confirmedMessage' | translate }}
+      </div>
+    }
+
+    <div class="spread">
+      <h1>{{ b.fromStopName }} → {{ b.toStopName }}</h1>
+      <pw-badge [tone]="bookingStatusTone(b.status)">{{
+        bookingStatusKey(b.status) | translate
+      }}</pw-badge>
+    </div>
+    <p class="muted">
+      {{ 'booking.reference' | translate }} <strong>{{ b.reference }}</strong> ·
+      {{ tripTypeKey(b.tripType) | translate }}
+      @if (b.operatorName) {
+        · {{ b.operatorName }}
+      }
+    </p>
+
+    @if (actionError(); as message) {
+      <div class="alert alert--danger" role="alert">{{ message }}</div>
+    }
+
+    @if (b.status === Pending) {
+      @if (payable()) {
+        <div class="alert alert--warning spread">
+          <span>
+            <strong>{{ 'booking.unpaidTitle' | translate }}</strong>
+            {{
+              'booking.payBefore'
+                | translate: { time: (b.holdExpiresAtUtc | lk: 'time' : language.current()) }
+            }}
+          </span>
+          <a class="button" [routerLink]="['/booking', b.id, 'payment']">{{
+            'booking.payNow' | translate
+          }}</a>
+        </div>
+      } @else if (b.paymentMethod === PayHere) {
+        <div class="alert alert--warning">{{ 'booking.unpaidExpired' | translate }}</div>
+      }
+    }
+
+    <section class="card">
+      <div class="times">
+        <div>
+          <span class="muted small">{{ 'booking.departs' | translate }}</span>
+          <strong>{{ b.departureUtc | lk: 'time' : language.current() }}</strong>
+          <span class="small">{{ b.departureUtc | lk: 'date' : language.current() }}</span>
+        </div>
+        @if (b.arrivalUtc) {
+          <div>
+            <span class="muted small">{{ 'booking.arrives' | translate }}</span>
+            <strong>{{ b.arrivalUtc | lk: 'time' : language.current() }}</strong>
+            <span class="small">{{ b.arrivalUtc | lk: 'date' : language.current() }}</span>
+          </div>
+        }
+      </div>
+      <dl class="summary details">
+        <dt>{{ 'booking.pickup' | translate }}</dt>
+        <dd>{{ b.pickupPointName || ('booking.atStop' | translate: { stop: b.fromStopName }) }}</dd>
+        <dt>{{ 'booking.drop' | translate }}</dt>
+        <dd>{{ b.dropPointName || ('booking.atStop' | translate: { stop: b.toStopName }) }}</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>{{ 'booking.tickets' | translate }}</h2>
+      <div class="tickets">
+        @for (passenger of b.passengers; track passenger.id) {
+          <div class="ticket">
+            <div>
+              <strong>{{ passenger.fullName }}</strong>
+              <div class="muted small">
+                @if (passenger.seatNumber) {
+                  {{ 'seats.seat' | translate: { seat: passenger.seatNumber } }} ·
+                }
+                {{ displayPhone(passenger.phoneNumber) }}
+              </div>
+              @if (passenger.status === Boarded) {
+                <pw-badge tone="success">{{ 'ticket.boarded' | translate }}</pw-badge>
+              }
+            </div>
+            @if (passenger.ticket; as ticket) {
+              @if (ticket.isVoid) {
+                <pw-badge tone="danger">{{ 'ticket.void' | translate }}</pw-badge>
+              } @else {
+                <div class="qr">
+                  <pw-qr-code [payload]="ticket.qrPayload" [label]="ticket.code" [size]="168" />
+                  <code>{{ ticket.code }}</code>
+                </div>
+              }
+            } @else {
+              <p class="muted small">{{ 'ticket.afterPayment' | translate }}</p>
+            }
+          </div>
+        }
+      </div>
+      @if (b.paymentState === CashDue) {
+        <p class="alert alert--info">{{ 'booking.cashNote' | translate }}</p>
+      }
+    </section>
+
+    <section class="card">
+      <h2>{{ 'checkout.payment' | translate }}</h2>
+      <dl class="summary">
+        <dt>{{ 'checkout.seatFares' | translate }}</dt>
+        <dd>{{ b.seatSubtotal | money: b.currency }}</dd>
+        @if (b.bookingFee > 0) {
+          <dt>{{ 'checkout.bookingFee' | translate }}</dt>
+          <dd>{{ b.bookingFee | money: b.currency }}</dd>
+        }
+        @if (b.discountAmount > 0) {
+          <dt>{{ 'booking.discount' | translate: { code: b.promoCode ?? '' } }}</dt>
+          <dd>− {{ b.discountAmount | money: b.currency }}</dd>
+        }
+        <dt class="summary__total">{{ 'checkout.total' | translate }}</dt>
+        <dd class="summary__total">{{ b.totalAmount | money: b.currency }}</dd>
+        @if (b.refundAmount > 0) {
+          <dt>{{ 'booking.refunded' | translate }}</dt>
+          <dd>{{ b.refundAmount | money: b.currency }}</dd>
+        }
+        <dt>{{ 'booking.paymentLabel' | translate }}</dt>
+        <dd>
+          {{ paymentMethodKey(b.paymentMethod) | translate }} ·
+          {{ paymentStateKey(b.paymentState) | translate }}
+        </dd>
+      </dl>
+      <p class="muted small contact">
+        {{
+          'booking.contact'
+            | translate: { name: b.contactName, phone: displayPhone(b.contactPhone) }
+        }}
+        @if (b.isForSomeoneElse) {
+          ({{ 'booking.forSomeoneElse' | translate }})
+        }
+      </p>
+    </section>
+
+    @if (b.status === Cancelled) {
+      <section class="card">
+        <p>
+          {{
+            'booking.cancelledOn'
+              | translate: { date: (b.cancelledAt | lk: 'datetime' : language.current()) }
+          }}
+          @if (b.cancellationReason) {
+            · {{ b.cancellationReason }}
+          }
+        </p>
+        @if (b.refundAmount > 0 && b.paymentMethod === PayHere) {
+          <p class="muted small">{{ 'booking.refundNote' | translate }}</p>
+        }
+      </section>
+    }
+
+    @if (b.canReview) {
+      <section class="card">
+        <h2>{{ 'review.title' | translate }}</h2>
+        <div class="stars" role="radiogroup" [attr.aria-label]="'review.title' | translate">
+          @for (star of stars; track star) {
+            <button
+              type="button"
+              role="radio"
+              class="star"
+              [class.on]="star <= rating()"
+              [attr.aria-checked]="star === rating()"
+              [attr.aria-label]="
+                (star === 1 ? 'review.starsOne' : 'review.stars') | translate: { count: star }
+              "
+              (click)="rating.set(star)"
+            >
+              ★
+            </button>
+          }
+        </div>
+        <label class="field">
+          <span class="field__label">{{ 'review.comment' | translate }}</span>
+          <textarea
+            rows="3"
+            maxlength="1000"
+            [ngModel]="comment()"
+            (ngModelChange)="comment.set($event)"
+          ></textarea>
+        </label>
+        @if (reviewError(); as message) {
+          <p class="field__error" role="alert">{{ message }}</p>
+        }
+        <button type="button" class="button send" [disabled]="busy()" (click)="sendReview()">
+          {{ 'review.send' | translate }}
+        </button>
+      </section>
+    } @else if (b.review; as review) {
+      <section class="card">
+        <h2>{{ 'review.yours' | translate }}</h2>
+        <p
+          class="stars-static"
+          [attr.aria-label]="
+            (review.rating === 1 ? 'review.starsOne' : 'review.stars')
+              | translate: { count: review.rating }
+          "
+        >
+          @for (star of stars; track star) {
+            <span [class.on]="star <= review.rating" aria-hidden="true">★</span>
+          }
+        </p>
+        @if (review.comment) {
+          <p>“{{ review.comment }}”</p>
+        }
+        @if (review.ownerReply) {
+          <p class="muted">{{ 'review.reply' | translate: { reply: review.ownerReply } }}</p>
+        }
+      </section>
+    }
+
+    @if (b.refundRules.length > 0 && cancellable()) {
+      <section class="card">
+        <h2>{{ 'trip.refundPolicy' | translate }}</h2>
+        <pw-refund-rules [rules]="b.refundRules" />
+      </section>
+    }
+
+    @if (cancellable()) {
+      <button
+        type="button"
+        class="button button--ghost cancel"
+        [disabled]="busy()"
+        (click)="openCancel()"
+      >
+        {{ 'cancel.button' | translate }}
+      </button>
+    }
+
+    <dialog #cancelDialog (close)="cancelQuote.set(null)">
+      @if (cancelQuote(); as quote) {
+        <h2>{{ 'cancel.title' | translate }}</h2>
+        @if (!quote.canCancel) {
+          <p>{{ quote.reason || ('cancel.notPossible' | translate) }}</p>
+          <div class="row end">
+            <button type="button" class="button" (click)="closeCancel()">
+              {{ 'common.ok' | translate }}
+            </button>
+          </div>
+        } @else {
+          @if (quote.paidAmount > 0) {
+            <p>
+              {{
+                'cancel.refundPreview'
+                  | translate
+                    : {
+                        paid: (quote.paidAmount | money: quote.currency),
+                        refund: (quote.refundAmount | money: quote.currency),
+                      }
+              }}
+            </p>
+          } @else {
+            <p>{{ 'cancel.nothingPaid' | translate }}</p>
+          }
+          <label class="field">
+            <span class="field__label">{{ 'cancel.reason' | translate }}</span>
+            <select [ngModel]="cancelReason()" (ngModelChange)="cancelReason.set($event)">
+              @for (key of cancelReasons; track key) {
+                <option [value]="key | translate">{{ key | translate }}</option>
+              }
+            </select>
+          </label>
+          <div class="row end">
+            <button type="button" class="button button--ghost" (click)="closeCancel()">
+              {{ 'cancel.keep' | translate }}
+            </button>
+            <button
+              type="button"
+              class="button button--danger"
+              [disabled]="busy()"
+              (click)="confirmCancel()"
+            >
+              {{ 'cancel.confirm' | translate }}
+            </button>
+          </div>
+        }
+      }
+    </dialog>
+  }
+</div>

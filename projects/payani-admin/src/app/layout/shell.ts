@@ -92,6 +92,7 @@ const groups: NavGroup[] = [
         link: '/payment-settings',
         roles: Can.admin,
       },
+      { label: 'nav.notifications', icon: 'pi pi-bell', link: '/notifications', roles: Can.admin },
     ],
   },
   {

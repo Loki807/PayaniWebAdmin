@@ -1,6 +1,6 @@
 // Downloads the OpenAPI documents of the running services into openapi/, ready for `npm run api:generate`.
 // Start the backend first (Aspire AppHost, or `dotnet run` per service in Development).
-// Override the service addresses with IDENTITY_URL, FLEET_URL, TRIP_URL, BOOKING_URL and PAYMENT_URL.
+// Override the service addresses with IDENTITY_URL, FLEET_URL, TRIP_URL, BOOKING_URL, PAYMENT_URL and NOTIFICATION_URL.
 import { writeFile } from 'node:fs/promises';
 
 const services = {
@@ -9,6 +9,7 @@ const services = {
   trip: process.env.TRIP_URL ?? 'http://localhost:5103',
   booking: process.env.BOOKING_URL ?? 'http://localhost:5104',
   payment: process.env.PAYMENT_URL ?? 'http://localhost:5105',
+  notification: process.env.NOTIFICATION_URL ?? 'http://localhost:5107',
 };
 
 let failed = false;

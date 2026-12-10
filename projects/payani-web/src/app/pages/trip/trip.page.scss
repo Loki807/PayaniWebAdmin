@@ -1,0 +1,54 @@
+.back {
+  display: inline-block;
+  margin-bottom: 0.75rem;
+}
+.times {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  div {
+    display: flex;
+    flex-direction: column;
+  }
+  strong {
+    font-size: 1.4rem;
+  }
+}
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  strong {
+    font-size: 1.5rem;
+    min-width: 2rem;
+    text-align: center;
+  }
+}
+.ladies {
+  color: var(--ladies);
+}
+.stops {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  li {
+    display: flex;
+    gap: 1rem;
+    padding: 0.35rem 0;
+    color: var(--text-muted);
+  }
+  li.mine {
+    color: var(--text);
+    font-weight: 600;
+  }
+}
+.stops__time {
+  min-width: 5.5rem;
+}
+.summary-card {
+  position: sticky;
+  top: 5rem;
+  .button {
+    margin-top: 1rem;
+  }
+}

@@ -1,0 +1,669 @@
+{
+  "account": {
+    "email": "Email",
+    "emailHint": "Optional. Booking receipts are sent here too.",
+    "messageLanguage": "Language for SMS and email",
+    "profile": "Your details",
+    "saved": "Saved."
+  },
+  "auth": {
+    "changeNumber": "Change number",
+    "code": "Code",
+    "codeIntro": "Enter the {{length}}-digit code we sent to {{phone}}.",
+    "codeLength": "Enter the {{length}}-digit code.",
+    "heading": "Sign in with your mobile",
+    "mobile": "Mobile number",
+    "phoneIntro": "We'll send a one-time code by SMS. No password needed.",
+    "resend": "Send the code again",
+    "resendIn": "Send again in {{time}}",
+    "sendCode": "Send code",
+    "signIn": "Sign in",
+    "signInTitle": "Sign in to continue",
+    "terms": "By signing in you agree to Payani's terms and privacy policy.",
+    "title": "Sign in",
+    "verify": "Sign in"
+  },
+  "booking": {
+    "arrives": "Arrives",
+    "atStop": "Main stop, {{stop}}",
+    "cancelledOn": "Cancelled on {{date}}",
+    "cashNote": "Pay the driver in cash when you board.",
+    "confirmedMessage": "Show the QR code below when you board.",
+    "confirmedTitle": "You're booked!",
+    "contact": "Contact: {{name}}, {{phone}}",
+    "departs": "Departs",
+    "discount": "Discount {{code}}",
+    "drop": "Get off",
+    "forSomeoneElse": "booked for someone else",
+    "payBefore": "Pay before {{time}} to keep these seats.",
+    "payNow": "Pay now",
+    "paymentLabel": "Payment",
+    "pickup": "Get on",
+    "reference": "Booking",
+    "refundNote": "Card refunds reach your account in 5 to 10 working days.",
+    "refunded": "Refunded",
+    "tickets": "Tickets",
+    "title": "Booking",
+    "unpaidExpired": "The time to pay has run out, so the seats were released.",
+    "unpaidMessage": "Pay within {{time}} to keep these seats.",
+    "unpaidTitle": "Not paid yet",
+    "waitingMessage": "This usually takes a few seconds. You can leave this screen; the booking updates by itself.",
+    "waitingTitle": "Confirming your payment…"
+  },
+  "bookings": {
+    "findTrip": "Find a trip",
+    "more": "Show more",
+    "nonePast": "No past trips yet",
+    "noneUpcoming": "No upcoming trips",
+    "past": "Past",
+    "seats": "{{count}} seats",
+    "seatsOne": "1 seat",
+    "signInMessage": "Sign in to see your bookings and tickets.",
+    "upcoming": "Upcoming"
+  },
+  "cancel": {
+    "button": "Cancel booking",
+    "confirm": "Yes, cancel",
+    "keep": "Keep my booking",
+    "notPossible": "This booking can't be cancelled.",
+    "nothingPaid": "Nothing has been paid yet, so there's nothing to refund.",
+    "reason": "Reason",
+    "reasonMistake": "I booked by mistake",
+    "reasonOtherTrip": "I found another trip",
+    "reasonPlans": "My plans changed",
+    "refundPreview": "You paid {{paid}}. If you cancel now, {{refund}} comes back to you.",
+    "title": "Cancel this booking?"
+  },
+  "checkout": {
+    "atStop": "At the main stop in {{stop}}",
+    "bookCash": "Book and pay the driver",
+    "bookingFee": "Booking fee",
+    "cardDetail": "Visa, Mastercard, Amex, or bank account through PayHere",
+    "cashDetail": "Pay the driver when you board",
+    "cashOverLimit": "Cash to the driver is possible up to {{limit}} per booking.",
+    "chooseAgain": "Choose seats again",
+    "contact": "Contact for this booking",
+    "contactHint": "We send the tickets and updates here.",
+    "contactName": "Your name",
+    "contactPhone": "Your mobile",
+    "contactPhoneHint": "A number from any country, for example +44 7700 900123.",
+    "drop": "Where do you get off in {{stop}}?",
+    "email": "Email (optional)",
+    "emailHint": "We also send the tickets and receipt here.",
+    "expiredMessage": "Your seats were released after 10 minutes. Please choose your seats again.",
+    "expiredTitle": "Time's up",
+    "fares": "Fares for {{count}} seats",
+    "faresOne": "Fare for 1 seat",
+    "fixErrors": "Please check the fields marked in red.",
+    "forSomeoneElse": "I'm booking for someone else",
+    "forSomeoneElseHint": "Fine from abroad too: you pay, and each passenger gets their own ticket on their phone number.",
+    "fromSaved": "Fill in from saved passengers",
+    "fullName": "Full name",
+    "gender": "Gender",
+    "heldFor": "Seats held for {{time}}",
+    "mobile": "Mobile number",
+    "mobileHint": "The conductor may call this number on the day.",
+    "noHold": "Your seats are no longer held.",
+    "noPayment": "Payments are switched off right now. Please try again later.",
+    "passenger": "Passenger {{number}}",
+    "passengerSeat": "Passenger {{number}} · seat {{seat}}",
+    "pay": "Pay {{amount}}",
+    "payment": "Payment",
+    "pickup": "Where do you get on in {{stop}}?",
+    "promo": "Promo code (optional)",
+    "promoHint": "The discount shows on your booking once it's made.",
+    "release": "Cancel and free the seats",
+    "seatFares": "Seat fares",
+    "seats": "Seats: {{seats}}",
+    "title": "Passengers and payment",
+    "total": "Total"
+  },
+  "common": {
+    "back": "Back",
+    "cancel": "Cancel",
+    "loading": "Loading…",
+    "ok": "OK",
+    "retry": "Try again",
+    "save": "Save",
+    "saving": "Saving…"
+  },
+  "errors": {
+    "auth_unauthorized": "Your session has ended. Please sign in again.",
+    "booking_busy": "Many people are booking this trip right now. Please try again.",
+    "booking_cash_limit": "This booking is above the cash limit. Please pay by card or bank.",
+    "booking_departed": "The trip has already left, so this booking can't be cancelled.",
+    "booking_drop_point": "Choose one of the drop points of your stop.",
+    "booking_ladies_only": "A ladies-only seat needs a female passenger.",
+    "booking_not_cancellable": "This booking can no longer be cancelled.",
+    "booking_not_found": "Booking was not found.",
+    "booking_passenger_count": "Add one passenger for each seat.",
+    "booking_payment_method": "This payment method is not available right now.",
+    "booking_pickup_point": "Choose one of the pickup points of your boarding stop.",
+    "booking_seat_not_held": "A passenger's seat is not one of your seats.",
+    "hire_accepted": "A quote was already accepted. Cancel the booking instead.",
+    "hire_airport": "Choose the airport and whether you're going to or coming from it.",
+    "hire_already_quoted": "You've already quoted. Withdraw it first to send a new price.",
+    "hire_cannot_start": "This job can't be started now.",
+    "hire_closed": "This request is no longer taking quotes.",
+    "hire_job_not_found": "Job not found.",
+    "hire_not_found": "Request not found.",
+    "hire_not_running": "This job isn't running.",
+    "hire_passengers": "Passengers must be between 1 and 60.",
+    "hire_quote_not_found": "This quote is no longer available.",
+    "hire_quote_not_valid": "This quote has expired or was withdrawn.",
+    "hire_rate_unavailable": "This fixed price is no longer offered.",
+    "hire_too_early": "Too early: you can start up to 2 hours before pickup.",
+    "hire_too_soon": "Pickup must be at least 2 hours from now.",
+    "hire_vehicle": "Choose one of your active vehicles.",
+    "hire_vehicle_small": "This vehicle doesn't have enough seats.",
+    "hold_not_enough_seats": "Not enough seats are left on this trip.",
+    "hold_not_found": "Your seat hold has run out. Please pick your seats again.",
+    "hold_seats_taken": "Someone just took one of these seats. Please pick again.",
+    "hold_too_many": "You can book at most 10 seats at a time.",
+    "hold_unknown_seat": "One of these seats doesn't exist on this vehicle.",
+    "http_429": "Too many tries. Please wait a minute and try again.",
+    "network": "Can't reach Payani. Check your internet connection and try again.",
+    "operator_not_approved": "Your operator account isn't approved or is suspended.",
+    "otp_already_used": "This code was already used. Ask for a new one.",
+    "otp_expired": "The code has expired. Ask for a new one.",
+    "otp_invalid": "That code is not correct.",
+    "otp_not_found": "Ask for a new code.",
+    "otp_throttled": "Too many codes asked for. Please wait a little before asking again.",
+    "otp_too_many_attempts": "Too many wrong codes. Ask for a new one.",
+    "passenger_boarded": "This passenger is already on board.",
+    "passenger_not_booked": "This passenger can't be changed now.",
+    "passenger_not_found": "This saved passenger was not found.",
+    "payment_already_paid": "This booking is already paid.",
+    "payment_booking_not_found": "Booking not found yet. If you just booked, try again in a moment.",
+    "payment_hold_expired": "The time to pay has run out. Please book again.",
+    "payment_not_payable": "This booking doesn't need a card payment.",
+    "payment_payhere_off": "Card and online payments are switched off right now.",
+    "promo_invalid": "This promo code is not valid for this booking.",
+    "promo_used": "You've already used this promo code.",
+    "review_exists": "You've already rated this trip.",
+    "review_not_yet": "You can rate the trip after you've travelled.",
+    "server": "Something went wrong on our side. Please try again in a moment.",
+    "ticket_already_scanned": "This ticket was already scanned.",
+    "ticket_not_found": "Unknown ticket. Check the code with the passenger.",
+    "ticket_not_valid": "This booking isn't confirmed (unpaid or cancelled).",
+    "ticket_void": "This ticket was cancelled.",
+    "ticket_wrong_trip": "This ticket is for another trip.",
+    "token_invalid": "Your session has ended. Please sign in again.",
+    "tracking_forbidden": "You can follow only trips you're booked on.",
+    "tracking_not_found": "Live tracking isn't available for this trip.",
+    "tracking_not_running": "This trip has ended.",
+    "tracking_not_started": "The trip hasn't started yet.",
+    "trip_cannot_start": "This trip can't be started now.",
+    "trip_not_bookable": "This trip is no longer open for booking.",
+    "trip_not_found": "This trip was not found.",
+    "trip_not_running": "This trip isn't running.",
+    "trip_too_early": "Too early: you can start up to 2 hours before departure.",
+    "trip_too_late": "Too late to start this trip.",
+    "trip_unavailable": "Trip details could not be loaded. Please try again.",
+    "unknown": "Something went wrong. Please try again.",
+    "user_blocked": "This account is blocked. Please contact Payani support."
+  },
+  "footer": {
+    "tagline": "Bus, van and airport transfer tickets across Sri Lanka."
+  },
+  "gender": {
+    "female": "Female",
+    "male": "Male",
+    "unspecified": "Rather not say"
+  },
+  "hire": {
+    "acceptCash": "Accept, pay the driver in cash",
+    "acceptPay": "Accept and pay",
+    "addressHint": "Street, town and a landmark",
+    "airConditioning": "Air conditioning",
+    "airport": "Airport",
+    "askOperators": "Ask operators for quotes",
+    "askOperatorsDetail": "Operators send prices; you choose one",
+    "askQuotes": "Ask for quotes",
+    "bookFixed": "Book at this price",
+    "cancelMessage": "Operators can no longer send quotes.",
+    "cancelRequest": "Cancel request",
+    "cancelTitle": "Cancel this request?",
+    "contact": "Contact for the driver",
+    "date": "Pickup date",
+    "drop": "Drop-off address",
+    "errors": {
+      "airport": "Choose the airport.",
+      "contactName": "Enter a contact name.",
+      "direction": "Choose whether you're going to or coming from the airport.",
+      "drop": "Enter the drop-off address.",
+      "flight": "Enter the flight number as letters and digits, for example UL225.",
+      "passengers": "Passengers must be between 1 and 60.",
+      "pickup": "Enter the pickup address.",
+      "rateTooSmall": "This fixed price doesn't take that many passengers.",
+      "tooSoon": "Pickup must be at least 2 hours from now."
+    },
+    "fixedIntro": "Book one of these at once, or ask operators to quote.",
+    "fixedPrice": "Fixed price",
+    "fixedTitle": "Fixed prices",
+    "flight": "Flight number (optional)",
+    "flightLabel": "Flight",
+    "fromAirport": "From the airport",
+    "leadTime": "Book at least 2 hours before pickup.",
+    "luggage": "Bags",
+    "noAirports": "No airports are open for transfers yet.",
+    "noPayment": "No payment method is available for this amount.",
+    "notes": "Notes for the operator (optional)",
+    "notesHint": "Child seat, wheelchair, extra stops…",
+    "openRequests": "Waiting for your choice",
+    "passengers": "Passengers",
+    "pickup": "Pickup address",
+    "pickupAt": "Pickup",
+    "quotesFrom": "{{count}} quotes, from {{price}}",
+    "quotesFromOne": "1 quote, {{price}}",
+    "quotesTitle": "Quotes",
+    "requestTitle": "Your request",
+    "seoDescription": "Book a private van or an airport transfer anywhere in Sri Lanka. Fixed airport prices or quotes from operators.",
+    "signInMessage": "Sign in to request a private van or an airport transfer.",
+    "status": {
+      "accepted": "Booked",
+      "cancelled": "Cancelled",
+      "expired": "Expired",
+      "open": "Waiting",
+      "quoted": "Quotes in"
+    },
+    "time": "Pickup time (Sri Lanka)",
+    "title": "Hire or airport transfer",
+    "toAirport": "To the airport",
+    "upTo": "up to {{count}} passengers",
+    "validUntil": "Valid until {{time}}",
+    "vehicle": "Vehicle",
+    "viewBooking": "View booking",
+    "waiting": "Waiting for quotes from operators",
+    "waitingHint": "Quotes usually arrive within an hour. The request closes at {{time}}."
+  },
+  "home": {
+    "allRoutes": "All routes",
+    "lead": "Choose your seat, pay by card or to the driver, and board with the QR ticket on your phone.",
+    "popularRoutes": "Popular routes",
+    "seoDescription": "Book bus seats, shared vans, private vans and airport transfers across Sri Lanka. Pay by card or cash and get your QR ticket by SMS.",
+    "seoTitle": "Payani: bus and van tickets in Sri Lanka",
+    "ticketsText": "See your bookings, QR tickets and refunds.",
+    "ticketsTitle": "Your tickets",
+    "why1Text": "Pick the seat you want on the seat map. Ladies-only seats are marked.",
+    "why1Title": "Your own seat",
+    "why2Text": "Pay securely with PayHere, or pay the driver in cash where the operator allows it.",
+    "why2Title": "Card or cash",
+    "why3Text": "Every passenger gets a QR ticket on their own phone, even when someone else pays from abroad.",
+    "why3Title": "Ticket by SMS",
+    "why4Text": "Use Payani and get your messages in the language you prefer.",
+    "why4Title": "Tamil, Sinhala, English",
+    "whyTitle": "Why book with Payani"
+  },
+  "info": {
+    "about": {
+      "intro": "Payani is a Sri Lankan booking platform for long-distance buses, shared vans, private vans and airport transfers.",
+      "languages": {
+        "text": "The website, the app and every SMS are available in Tamil, Sinhala and English. Change the language at the top of any page.",
+        "title": "In your language"
+      },
+      "operators": {
+        "text": "Trips are run by bus and van owners who registered with Payani. We check each owner's documents, vehicles and drivers' licences before their trips go on sale.",
+        "title": "Our operators"
+      },
+      "title": "About Payani",
+      "what": {
+        "text": "You search a route, choose your seat, pay by card or to the driver, and get a QR ticket by SMS. Families abroad can book and pay for relatives at home, and each passenger gets their own ticket.",
+        "title": "What we do"
+      }
+    },
+    "contact": {
+      "booking": {
+        "text": "Please give your booking reference (for example PY-7KQ2M9XA) and the mobile number used to book.",
+        "title": "About a booking"
+      },
+      "email": {
+        "text": "Write to {{email}} and we will reply within one working day.",
+        "title": "Email"
+      },
+      "intro": "We answer in Tamil, Sinhala and English.",
+      "operators": {
+        "text": "Want to sell your seats on Payani? Download the Payani Driver app or email us, and we will help you register.",
+        "title": "Bus and van owners"
+      },
+      "title": "Contact"
+    },
+    "faq": {
+      "book": {
+        "text": "Search for your towns and date, pick a trip and your seats, sign in with your mobile number, fill in the passengers and pay. Your seats are held for 10 minutes while you do this.",
+        "title": "How do I book a seat?"
+      },
+      "cancel": {
+        "text": "Yes, from the booking page, until the trip leaves. Before you confirm, we show exactly how much comes back under the trip's cancellation policy.",
+        "title": "Can I cancel?"
+      },
+      "change": {
+        "text": "Not on an existing booking. Cancel it (the refund follows the trip's policy) and book the new trip.",
+        "title": "Can I change the date or seat?"
+      },
+      "hire": {
+        "text": "Tell us where, when and how many people. Airports often have fixed prices you can book at once; otherwise operators send quotes and you accept the one you like, then pay by card or cash.",
+        "title": "How do private vans and airport transfers work?"
+      },
+      "intro": "Quick answers about booking, paying, tickets and refunds.",
+      "ladies": {
+        "text": "Some operators keep seats for women. They are marked pink on the seat map, and the passenger on them must be female.",
+        "title": "What are ladies-only seats?"
+      },
+      "more": "Didn't find your answer?",
+      "pay": {
+        "text": "By Visa, Mastercard, Amex or bank account through PayHere. Some trips also allow cash to the driver, up to a limit per booking shown at checkout.",
+        "title": "How can I pay?"
+      },
+      "someoneElse": {
+        "text": "Yes, also from abroad. Tick \"I'm booking for someone else\", enter each passenger's mobile number, and they get their own ticket by SMS. You can pay with a card from any country.",
+        "title": "Can I book for someone else?"
+      },
+      "ticket": {
+        "text": "Each passenger gets an SMS with a link to their QR ticket. Signed-in customers also see all tickets under My bookings. Show the QR code to the driver when you board.",
+        "title": "Where is my ticket?"
+      },
+      "title": "Questions and answers"
+    },
+    "privacy": {
+      "collect": {
+        "text": "Your mobile number, and if you give them, your name, email and saved passengers. For each booking: passenger names, mobile numbers and gender (for ladies-only seats). We never see or store your card number; PayHere handles it.",
+        "title": "What we collect"
+      },
+      "intro": "What we collect, why, and what you can ask us to do with it, in line with Sri Lanka's Personal Data Protection Act.",
+      "keep": {
+        "text": "Booking and payment records are kept as long as the law requires for accounts. Copies of the messages we sent are deleted after one year.",
+        "title": "How long we keep it"
+      },
+      "rights": {
+        "text": "You can see and correct your details in My account, and ask us at {{email}} for a copy of your data or to delete your account.",
+        "title": "Your rights"
+      },
+      "share": {
+        "text": "The operator and driver of your trip see the passenger names, phone numbers and seats they need on the day. PayHere processes payments, and our SMS and email providers deliver messages. We do not sell your data.",
+        "title": "Who sees it"
+      },
+      "title": "Privacy policy",
+      "use": {
+        "text": "To sign you in, make and manage bookings, send tickets, reminders and trip updates by SMS, push and email, refund you, and keep the service safe from fraud.",
+        "title": "How we use it"
+      }
+    },
+    "refunds": {
+      "cash": {
+        "text": "If you chose to pay the driver and cancel before the trip, nothing has been paid, so there is nothing to refund.",
+        "title": "Cash bookings"
+      },
+      "fee": {
+        "text": "Payani's booking fee is not refunded when you cancel.",
+        "title": "The booking fee"
+      },
+      "how": {
+        "text": "Card refunds go back to the card or account you paid with, usually within 5 to 10 working days depending on your bank.",
+        "title": "How you get the money"
+      },
+      "intro": "How much comes back when you cancel, and how long it takes.",
+      "rules": {
+        "text": "Each trip has a cancellation policy, shown on the trip page and at checkout: for example a full seat fare back if you cancel well before departure, and less closer to the time. The booking page shows the exact amount before you confirm.",
+        "title": "It depends on how early you cancel"
+      },
+      "title": "Cancellation and refund policy",
+      "tripCancelled": {
+        "text": "If the operator cancels the trip, you get everything back, booking fee included, and we tell you by SMS.",
+        "title": "If the trip is cancelled"
+      }
+    },
+    "terms": {
+      "booking": {
+        "text": "A booking is confirmed when you receive the booking SMS. Card bookings must be paid within the time shown, or the seats are released. Passenger names and mobile numbers must be correct.",
+        "title": "Bookings"
+      },
+      "cancel": {
+        "text": "You can cancel until departure; the refund follows the trip's cancellation policy, shown before you book. If the operator cancels the trip, you get a full refund. See the refund policy for details.",
+        "title": "Cancellations"
+      },
+      "intro": "These terms apply when you book through the Payani website or app.",
+      "law": {
+        "text": "These terms are governed by the laws of Sri Lanka.",
+        "title": "Law"
+      },
+      "liability": {
+        "text": "Times are estimates and roads can be slow. We tell you by SMS if the operator cancels or changes the trip. Payani is not responsible for delays caused by traffic, weather or other events outside our control.",
+        "title": "Delays and changes"
+      },
+      "payment": {
+        "text": "Prices are in Sri Lankan rupees and include the seat fare and Payani's booking fee, shown before you pay. Card payments are processed by PayHere. Cash bookings are paid to the driver when boarding.",
+        "title": "Prices and payment"
+      },
+      "service": {
+        "text": "Payani sells seats and transfers on behalf of independent bus and van operators. The operator named on your booking runs the trip and is responsible for the vehicle, the driver and the journey.",
+        "title": "Our role"
+      },
+      "title": "Terms of use",
+      "travel": {
+        "text": "Be at your pickup point before the departure time and show your QR ticket. A passenger who does not turn up may be marked as a no-show, and the seat is not refunded.",
+        "title": "On the day"
+      }
+    },
+    "updated": "Last updated: December 2026."
+  },
+  "nav": {
+    "account": "My account",
+    "bookings": "My bookings",
+    "footer": "Site links",
+    "hire": "Hire a van",
+    "main": "Main",
+    "menu": "Menu",
+    "routes": "Routes",
+    "search": "Search",
+    "skip": "Skip to content"
+  },
+  "notFound": {
+    "home": "Go to search",
+    "text": "The link may be old or mistyped.",
+    "title": "This page doesn't exist"
+  },
+  "passengers": {
+    "add": "Add passenger",
+    "default": "Default",
+    "hint": "Family and friends you often book for",
+    "intro": "Fill in passenger details in one tap when you book.",
+    "makeDefault": "Use as the first passenger by default",
+    "none": "No saved passengers yet",
+    "remove": "Remove",
+    "removeConfirm": "Remove {{name}} from saved passengers?",
+    "title": "Saved passengers"
+  },
+  "pay": {
+    "alreadyPaid": "This booking is already paid.",
+    "failedToStart": "Payment could not start",
+    "notConfirmedTitle": "The booking was not confirmed",
+    "opening": "Opening PayHere…",
+    "secureNote": "You pay on PayHere's secure page. Payani never sees your card number.",
+    "slow": "We haven't heard from PayHere yet. If money was taken, the booking will confirm by itself in a few minutes and you'll get an SMS.",
+    "starting": "Starting secure payment…",
+    "title": "Payment",
+    "viewBooking": "See my booking"
+  },
+  "payment": {
+    "cashCollected": "Paid in cash",
+    "cashDue": "Pay on boarding",
+    "methodCard": "Card or bank (PayHere)",
+    "methodCash": "Cash to the driver",
+    "paid": "Paid",
+    "partlyRefunded": "Partly refunded",
+    "refunded": "Refunded",
+    "unpaid": "Not paid"
+  },
+  "profile": {
+    "edit": "Edit",
+    "help": "Help",
+    "helpText": "Questions about a booking? Contact Payani support and give your booking reference (for example PY-AB12CD34).",
+    "language": "Language",
+    "noName": "Add your name",
+    "signInMessage": "Sign in to book seats, keep your tickets and save passengers.",
+    "signOut": "Sign out"
+  },
+  "refund": {
+    "feeNote": "The booking fee is not refunded. If the trip is cancelled, you get everything back.",
+    "none": "This trip has no refunds after booking.",
+    "rule": "Cancel {{hours}}+ hours before departure: {{percent}}% back",
+    "ruleLast": "Later than that: {{percent}}% back"
+  },
+  "results": {
+    "ac": "A/C",
+    "acOnly": "A/C only",
+    "afternoon": "Afternoon",
+    "changeSearch": "Change search",
+    "clearFilters": "Clear filters",
+    "count": "{{count}} trips",
+    "countOne": "1 trip",
+    "duration": "{{hours}}h {{minutes}}m",
+    "evening": "Evening",
+    "fee": "+ {{fee}} booking fee",
+    "filters": "Filters",
+    "morning": "Morning",
+    "nextDay": "Next day",
+    "night": "Night",
+    "nonAc": "Non A/C",
+    "none": "No trips on this day",
+    "noneFiltered": "No trips match your filters",
+    "noneHint": "Try another day; new trips are added every night.",
+    "prevDay": "Previous day",
+    "searching": "Finding trips…",
+    "select": "Choose seats",
+    "seoDescription": "Trips from {{from}} to {{to}}: times, prices and free seats. Book online with Payani.",
+    "seoTitle": "{{from}} to {{to}} buses and vans",
+    "sortBy": "Sort by",
+    "sortDeparture": "Departure",
+    "sortDuration": "Duration",
+    "sortPrice": "Price",
+    "title": "Trips",
+    "vehicle": "Vehicle"
+  },
+  "review": {
+    "comment": "Tell others about it (optional)",
+    "pickStars": "Choose 1 to 5 stars.",
+    "reply": "Reply from the operator: {{reply}}",
+    "send": "Send rating",
+    "stars": "{{count}} stars",
+    "starsOne": "1 star",
+    "title": "How was your trip?",
+    "yours": "Your rating"
+  },
+  "routes": {
+    "about": "Book your seat from {{from}} to {{to}} on Payani and travel with a QR ticket on your phone. You can also book part of the route: choose where you get on and off when you search.",
+    "aboutTitle": "About this route",
+    "afterStart": "{{hours}}h {{minutes}}m from the start · {{km}} km",
+    "busTitle": "{{from}} to {{to}} bus",
+    "description": "Book {{from}} to {{to}} seats online: {{km}} km, {{stops}} stops. Choose your seat and pay by card or cash.",
+    "dropOnly": "getting off only",
+    "from": "From {{town}}",
+    "intro": "All the routes you can book on Payani, with stops, distance and travel time.",
+    "nextDays": "Trips this week",
+    "notFound": "We couldn't find this route",
+    "pickupOnly": "boarding only",
+    "searchOther": "Search another day or town",
+    "start": "Start",
+    "stopsCount": "{{count}} stops",
+    "title": "Bus and van routes",
+    "vanTitle": "{{from}} to {{to}} van"
+  },
+  "search": {
+    "choose": "Choose a town",
+    "date": "Date of travel",
+    "find": "Find trips",
+    "from": "From",
+    "heading": "Where are you going?",
+    "hireText": "Tell us where and when; operators send you prices.",
+    "hireTitle": "Private van or airport transfer",
+    "pickBoth": "Choose where you leave from and where you're going.",
+    "sameStop": "From and to must be different places.",
+    "subheading": "Buses and shared vans across Sri Lanka",
+    "swap": "Swap from and to",
+    "to": "To",
+    "today": "Today",
+    "tomorrow": "Tomorrow"
+  },
+  "seats": {
+    "available": "Free",
+    "booked": "Booked",
+    "deck": "Deck {{deck}}",
+    "door": "Door",
+    "driver": "Driver",
+    "held": "Being booked",
+    "ladiesOnly": "Ladies only",
+    "ladiesOnlyNote": "Ladies-only seat: the passenger must be female.",
+    "lowerDeck": "Lower deck",
+    "seat": "Seat {{seat}}",
+    "selected": "Your pick",
+    "taken": "Taken",
+    "unavailable": "Not for sale",
+    "upperDeck": "Upper deck"
+  },
+  "status": {
+    "cancelled": "Cancelled",
+    "completed": "Travelled",
+    "confirmed": "Confirmed",
+    "expired": "Expired",
+    "pending": "Waiting for payment"
+  },
+  "stops": {
+    "title": "Choose a town",
+    "whereFrom": "Leaving from",
+    "whereTo": "Going to"
+  },
+  "ticket": {
+    "afterPayment": "The ticket appears here once the booking is confirmed.",
+    "badLink": "This ticket link isn't valid",
+    "boarded": "Boarded",
+    "number": "Ticket {{number}} of {{total}}",
+    "seeBooking": "Booked this yourself? See all the details in",
+    "showDriver": "Show the QR code to the driver when you board. Keep the screen bright.",
+    "title": "Your tickets",
+    "void": "Ticket cancelled"
+  },
+  "trip": {
+    "backToResults": "Other trips",
+    "chooseSeats": "Choose your seats (up to {{max}})",
+    "clickSeats": "Click the seats you want; click again to let one go.",
+    "closed": "This trip is no longer open for booking.",
+    "continue": "Continue",
+    "farePerSeat": "Fare per seat",
+    "feePerSeat": "Booking fee per seat",
+    "holdNote": "We keep the seats for you for 10 minutes while you fill in the details.",
+    "howManySeats": "How many seats?",
+    "maxSeats": "You can book up to {{max}} seats at a time.",
+    "pickSeats": "Tap the seats you want",
+    "refundPolicy": "Cancellation and refunds",
+    "seatsCount": "{{count}} seats",
+    "seatsCountOne": "1 seat",
+    "seatsLeft": "Seats left",
+    "seatsPicked": "Seats {{seats}}",
+    "seoDescription": "Seats from {{from}} to {{to}} on Payani.",
+    "signInToBook": "Sign in to book",
+    "stops": "Stops",
+    "title": "Trip",
+    "vanSeatsHint": "Shared van seats are given in order when you book.",
+    "yourSeats": "Your seats"
+  },
+  "tripType": {
+    "airport": "Airport transfer",
+    "bus": "Bus",
+    "privateHire": "Private hire",
+    "sharedVan": "Shared van"
+  },
+  "validation": {
+    "email": "Enter a valid email address.",
+    "ladiesOnly": "This seat is for ladies only.",
+    "name": "Enter a name of 2 to 100 letters.",
+    "paymentMethod": "Choose how to pay.",
+    "phone": "Enter a mobile number, for example 077 123 4567.",
+    "promo": "Promo codes are at most 30 characters."
+  },
+  "vehicle": {
+    "bus": "Bus",
+    "car": "Car",
+    "van": "Van"
+  }
+}

@@ -1,0 +1,150 @@
+<div class="container page">
+  <pw-state [loading]="loading()" [error]="error()" (retry)="reload()" />
+
+  @if (!loading() && !error()) {
+    @if (ok(quote); as quote) {
+      <a
+        [routerLink]="['/search']"
+        [queryParams]="{ from: quote.from.stopId, to: quote.to.stopId, date: null }"
+        class="back"
+      >
+        ← {{ 'trip.backToResults' | translate }}
+      </a>
+      <h1>{{ quote.from.name }} → {{ quote.to.name }}</h1>
+      <p class="muted">
+        {{ quote.operatorName }} · {{ tripTypeKey(quote.tripType) | translate }}
+        @if (ok(trip); as trip) {
+          · {{ (trip.hasAirConditioning ? 'results.ac' : 'results.nonAc') | translate }}
+        }
+      </p>
+
+      <div class="layout-aside">
+        <div>
+          @if (!quote.isBookable) {
+            <div class="alert alert--warning">{{ 'trip.closed' | translate }}</div>
+          }
+
+          <section class="card">
+            <div class="times">
+              <div>
+                <span class="muted small">{{ 'booking.departs' | translate }}</span>
+                <strong>{{ quote.departureUtc | lk: 'time' : language.current() }}</strong>
+                <span class="small">{{
+                  quote.departureUtc | lk: 'date' : language.current()
+                }}</span>
+              </div>
+              <div>
+                <span class="muted small">{{ 'booking.arrives' | translate }}</span>
+                <strong>{{ quote.arrivalUtc | lk: 'time' : language.current() }}</strong>
+                <span class="small">{{ quote.arrivalUtc | lk: 'date' : language.current() }}</span>
+              </div>
+            </div>
+          </section>
+
+          @if (quote.isBookable) {
+            <section class="card">
+              @if (byCount()) {
+                <h2>{{ 'trip.howManySeats' | translate }}</h2>
+                <p class="muted small">{{ 'trip.vanSeatsHint' | translate }}</p>
+                <div class="stepper">
+                  <button
+                    type="button"
+                    class="button button--ghost"
+                    [disabled]="seatCount() <= 1"
+                    (click)="changeCount(-1)"
+                  >
+                    −
+                  </button>
+                  <strong aria-live="polite">{{ seatCount() }}</strong>
+                  <button
+                    type="button"
+                    class="button button--ghost"
+                    [disabled]="seatCount() >= maxSeats || seatCount() >= available()"
+                    (click)="changeCount(1)"
+                  >
+                    +
+                  </button>
+                </div>
+              } @else {
+                <h2>{{ 'trip.chooseSeats' | translate: { max: maxSeats } }}</h2>
+                <p class="muted small">{{ 'trip.clickSeats' | translate }}</p>
+                <pw-seat-map [decks]="decks()" (pick)="pick($event)" />
+                @if (ladiesOnlyPicked()) {
+                  <p class="small ladies">{{ 'seats.ladiesOnlyNote' | translate }}</p>
+                }
+              }
+            </section>
+          }
+
+          @if (ok(trip); as trip) {
+            <section class="card">
+              <h2>{{ 'trip.stops' | translate }}</h2>
+              <ol class="stops">
+                @for (stop of trip.stops; track stop.sequence) {
+                  <li
+                    [class.mine]="
+                      stop.stop.id === quote.from.stopId || stop.stop.id === quote.to.stopId
+                    "
+                  >
+                    <span class="stops__time">{{
+                      stop.timeUtc | lk: 'time' : language.current()
+                    }}</span>
+                    <span>{{ stop.stop.name }}</span>
+                  </li>
+                }
+              </ol>
+            </section>
+          }
+
+          <section class="card">
+            <h2>{{ 'trip.refundPolicy' | translate }}</h2>
+            <pw-refund-rules [rules]="quote.refundRules" />
+          </section>
+        </div>
+
+        <aside class="card summary-card">
+          <dl class="summary">
+            <dt>{{ 'trip.farePerSeat' | translate }}</dt>
+            <dd>{{ quote.fare | money: quote.currency }}</dd>
+            @if (quote.bookingFeePerSeat > 0) {
+              <dt>{{ 'trip.feePerSeat' | translate }}</dt>
+              <dd>{{ quote.bookingFeePerSeat | money: quote.currency }}</dd>
+            }
+            <dt>{{ 'trip.seatsLeft' | translate }}</dt>
+            <dd>{{ available() }} / {{ ok(seats)?.totalSeats }}</dd>
+            @if (!byCount() && selected().length > 0) {
+              <dt>{{ 'trip.yourSeats' | translate }}</dt>
+              <dd>{{ selected().join(', ') }}</dd>
+            }
+            <dt class="summary__total">{{ 'checkout.total' | translate }}</dt>
+            <dd class="summary__total">{{ total() | money: quote.currency }}</dd>
+          </dl>
+          @if (holdError(); as message) {
+            <p class="field__error" role="alert">{{ message }}</p>
+          }
+          @if (quote.isBookable) {
+            <button
+              type="button"
+              class="button button--block"
+              [disabled]="count() === 0 || holding() || available() === 0"
+              (click)="hold()"
+            >
+              @if (holding()) {
+                {{ 'common.loading' | translate }}
+              } @else if (count() === 0) {
+                {{ 'trip.pickSeats' | translate }}
+              } @else {
+                {{ 'trip.continue' | translate }} ·
+                {{
+                  (count() === 1 ? 'trip.seatsCountOne' : 'trip.seatsCount')
+                    | translate: { count: count() }
+                }}
+              }
+            </button>
+            <p class="muted small">{{ 'trip.holdNote' | translate }}</p>
+          }
+        </aside>
+      </div>
+    }
+  }
+</div>

@@ -149,6 +149,11 @@
       "Expired": "Expired",
       "Pending": "Waiting for payment"
     },
+    "channel": {
+      "Email": "Email",
+      "Push": "Push",
+      "Sms": "SMS"
+    },
     "days": {
       "Daily": "Daily",
       "Friday": "Fri",
@@ -177,6 +182,11 @@
       "VehiclePhoto": "Vehicle photo",
       "VehicleRegistration": "Vehicle registration"
     },
+    "language": {
+      "English": "English",
+      "Sinhala": "Sinhala",
+      "Tamil": "Tamil"
+    },
     "ledgerType": {
       "Adjustment": "Adjustment",
       "CashCollected": "Cash collected",
@@ -184,6 +194,12 @@
       "Fare": "Fare",
       "Payout": "Payout",
       "Refund": "Refund"
+    },
+    "messageStatus": {
+      "Delivered": "Delivered",
+      "Failed": "Failed",
+      "Queued": "Waiting",
+      "Sent": "Sent"
     },
     "paymentMethod": {
       "CashToDriver": "Cash to driver",
@@ -283,6 +299,7 @@
     "documents": "Documents",
     "drivers": "Drivers",
     "network": "Network",
+    "notifications": "Notifications",
     "operations": "Operations",
     "overview": "Overview",
     "owners": "Owners",
@@ -298,6 +315,51 @@
     "trips": "Trips",
     "users": "Users",
     "vehicles": "Vehicles"
+  },
+  "notifications": {
+    "active": "Send this message",
+    "attempts": "{{count}} attempts",
+    "channel": "Channel",
+    "created": "Created",
+    "editTitle": "Edit wording",
+    "email": "Email address",
+    "error": "Error",
+    "keys": {
+      "booking_cancelled": "Booking cancelled",
+      "booking_confirmed": "Booking confirmed",
+      "hire_quote": "New hire quote",
+      "otp_login": "Sign-in code",
+      "trip_reminder": "Trip reminder",
+      "trip_started": "Trip started"
+    },
+    "language": "Language",
+    "manual": "Manual",
+    "message": "Message",
+    "messageTitle": "Message",
+    "messages": "Sent messages",
+    "missing": "The new text leaves out: {{names}}",
+    "noMessages": "No messages",
+    "off": "Off",
+    "phone": "Mobile number",
+    "placeholders": "Can use:",
+    "provider": "Provider id",
+    "providerId": "Accepted by the provider: {{id}}",
+    "recipient": "To",
+    "resend": "Send again",
+    "resendFailed": "Sending failed again; see the error in the message",
+    "resent": "Sent again",
+    "saved": "Wording saved",
+    "searchPlaceholder": "Phone, email or booking reference",
+    "send": "Send",
+    "sent": "Sent",
+    "smsParts": "{{count}} SMS part(s)",
+    "subject": "Title or subject",
+    "templates": "Message wording",
+    "templatesIntro": "The SMS, push and email texts customers get, in each language. Words in {{ }} are filled in for each message.",
+    "test": "Test message",
+    "testIntro": "Send a test SMS or email to check the Text.lk or SMTP settings.",
+    "text": "Text",
+    "unknown": "Not available in this message: {{names}}"
   },
   "owner": {
     "address": "Address",

@@ -1,4 +1,4 @@
-import { AuthResponse } from '../api/identity-api';
+import { AuthResponse } from '@payani/shared/api/identity-api';
 import { Session } from '../core/session';
 
 /** A session that expires `accessInMs` from now (refresh token: one week). */

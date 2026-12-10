@@ -1,0 +1,109 @@
+<div class="container page narrow">
+  <h1>{{ 'nav.bookings' | translate }}</h1>
+
+  @if ((ok(requests) ?? []).length > 0) {
+    <section>
+      <h2>{{ 'hire.openRequests' | translate }}</h2>
+      <ul class="list">
+        @for (request of ok(requests); track request.id) {
+          @let quotes = openQuotes(request.quotes);
+          <li>
+            <a class="card item" [routerLink]="['/hire', request.id]">
+              <div class="spread">
+                <strong>{{ request.pickupAddress }} → {{ request.dropAddress }}</strong>
+                <pw-badge [tone]="hireStatusTone(request.status)">{{
+                  hireStatusKey(request.status) | translate
+                }}</pw-badge>
+              </div>
+              <span class="muted small">
+                {{ tripTypeKey(request.tripType) | translate }} ·
+                {{ request.pickupAtUtc | lk: 'datetime' : language.current() }}
+              </span>
+              @if (quotes.length > 0) {
+                <span class="small quotes">
+                  {{
+                    (quotes.length === 1 ? 'hire.quotesFromOne' : 'hire.quotesFrom')
+                      | translate
+                        : {
+                            count: quotes.length,
+                            price: (quotes[0]!.price | money: quotes[0]!.currency),
+                          }
+                  }}
+                </span>
+              }
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  <div class="tabs" role="tablist">
+    <button
+      type="button"
+      role="tab"
+      [attr.aria-selected]="scope() === Upcoming"
+      (click)="scope.set(Upcoming)"
+    >
+      {{ 'bookings.upcoming' | translate }}
+    </button>
+    <button
+      type="button"
+      role="tab"
+      [attr.aria-selected]="scope() === Past"
+      (click)="scope.set(Past)"
+    >
+      {{ 'bookings.past' | translate }}
+    </button>
+  </div>
+
+  <pw-state [loading]="bookings.isLoading()" [error]="error()" (retry)="bookings.reload()" />
+
+  @if (!bookings.isLoading() && !error()) {
+    @if (items().length === 0) {
+      <div class="card empty">
+        <p>
+          {{ (scope() === Upcoming ? 'bookings.noneUpcoming' : 'bookings.nonePast') | translate }}
+        </p>
+        <a routerLink="/" class="button">{{ 'bookings.findTrip' | translate }}</a>
+      </div>
+    } @else {
+      <ul class="list">
+        @for (booking of items(); track booking.id) {
+          <li>
+            <a class="card item" [routerLink]="['/bookings', booking.id]">
+              <div class="spread">
+                <strong>{{ booking.fromStopName }} → {{ booking.toStopName }}</strong>
+                <pw-badge [tone]="bookingStatusTone(booking.status)">{{
+                  bookingStatusKey(booking.status) | translate
+                }}</pw-badge>
+              </div>
+              <span class="muted small">
+                {{ booking.departureUtc | lk: 'datetime' : language.current() }} ·
+                {{ tripTypeKey(booking.tripType) | translate }} ·
+                {{
+                  (booking.seats === 1 ? 'bookings.seatsOne' : 'bookings.seats')
+                    | translate: { count: booking.seats }
+                }}
+              </span>
+              <div class="spread small">
+                <span class="muted">{{ booking.reference }}</span>
+                <strong>{{ booking.totalAmount | money: booking.currency }}</strong>
+              </div>
+            </a>
+          </li>
+        }
+      </ul>
+      @if (hasMore()) {
+        <button
+          type="button"
+          class="button button--ghost button--block"
+          [disabled]="loadingMore()"
+          (click)="loadMore()"
+        >
+          {{ 'bookings.more' | translate }}
+        </button>
+      }
+    }
+  }
+</div>

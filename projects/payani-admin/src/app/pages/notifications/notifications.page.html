@@ -1,0 +1,338 @@
+<div class="page-header">
+  <h1>{{ 'nav.notifications' | translate }}</h1>
+</div>
+
+<p-tabs value="templates">
+  <p-tablist>
+    <p-tab value="templates">{{ 'notifications.templates' | translate }}</p-tab>
+    <p-tab value="messages" (click)="messages().length === 0 && loadMessages()">
+      {{ 'notifications.messages' | translate }}
+    </p-tab>
+    <p-tab value="test">{{ 'notifications.test' | translate }}</p-tab>
+  </p-tablist>
+  <p-tabpanels>
+    <p-tabpanel value="templates">
+      <p class="muted">{{ 'notifications.templatesIntro' | translate }}</p>
+      <div class="toolbar">
+        <p-select
+          [options]="channelOptions"
+          optionValue="value"
+          [(ngModel)]="templateChannel"
+          (onChange)="filterTemplates()"
+          [showClear]="true"
+          [placeholder]="'notifications.channel' | translate"
+        >
+          <ng-template #selectedItem let-option>{{ option.label | translate }}</ng-template>
+          <ng-template #item let-option>{{ option.label | translate }}</ng-template>
+        </p-select>
+        <p-select
+          [options]="languageOptions"
+          optionValue="value"
+          [(ngModel)]="templateLanguage"
+          (onChange)="filterTemplates()"
+          [showClear]="true"
+          [placeholder]="'notifications.language' | translate"
+        >
+          <ng-template #selectedItem let-option>{{ option.label | translate }}</ng-template>
+          <ng-template #item let-option>{{ option.label | translate }}</ng-template>
+        </p-select>
+      </div>
+      <p-table
+        [value]="shownTemplates()"
+        [loading]="templatesLoading()"
+        sortField="key"
+        [sortOrder]="1"
+      >
+        <ng-template #header>
+          <tr>
+            <th>{{ 'notifications.message' | translate }}</th>
+            <th>{{ 'notifications.channel' | translate }}</th>
+            <th>{{ 'notifications.language' | translate }}</th>
+            <th>{{ 'notifications.text' | translate }}</th>
+            <th></th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-template>
+          <tr>
+            <td>
+              <strong>{{
+                'notifications.keys.' + template.key.replace('.', '_') | translate
+              }}</strong>
+              <div class="muted">{{ template.key }}</div>
+              @if (!template.isActive) {
+                <p-tag [value]="'notifications.off' | translate" severity="secondary" />
+              }
+            </td>
+            <td>{{ channelKey(template.channel) | translate }}</td>
+            <td>{{ languageKey(template.language) | translate }}</td>
+            <td class="template-text">
+              @if (template.subject) {
+                <strong>{{ template.subject }}</strong><br />
+              }
+              {{ template.body }}
+            </td>
+            <td>
+              <p-button
+                icon="pi pi-pencil"
+                [text]="true"
+                [ariaLabel]="'common.edit' | translate"
+                (onClick)="edit(template)"
+              />
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </p-tabpanel>
+
+    <p-tabpanel value="messages">
+      <div class="toolbar">
+        <input
+          pInputText
+          [(ngModel)]="messageSearch"
+          (keyup.enter)="filterMessages()"
+          [placeholder]="'notifications.searchPlaceholder' | translate"
+          class="search"
+        />
+        <p-button
+          icon="pi pi-search"
+          [text]="true"
+          (onClick)="filterMessages()"
+          [ariaLabel]="'common.search' | translate"
+        />
+        <p-select
+          [options]="channelOptions"
+          optionValue="value"
+          [(ngModel)]="messageChannel"
+          (onChange)="filterMessages()"
+          [showClear]="true"
+          [placeholder]="'notifications.channel' | translate"
+        >
+          <ng-template #selectedItem let-option>{{ option.label | translate }}</ng-template>
+          <ng-template #item let-option>{{ option.label | translate }}</ng-template>
+        </p-select>
+        <p-select
+          [options]="statusOptions"
+          optionValue="value"
+          [(ngModel)]="messageStatus"
+          (onChange)="filterMessages()"
+          [showClear]="true"
+          [placeholder]="'common.status' | translate"
+        >
+          <ng-template #selectedItem let-option>{{ option.label | translate }}</ng-template>
+          <ng-template #item let-option>{{ option.label | translate }}</ng-template>
+        </p-select>
+      </div>
+      <p-table
+        [value]="messages()"
+        [lazy]="true"
+        (onLazyLoad)="loadMessages($event)"
+        [loading]="messagesLoading()"
+        [paginator]="true"
+        [rows]="messageRows"
+        [first]="messageFirst"
+        [totalRecords]="messageTotal()"
+        [rowsPerPageOptions]="[25, 50, 100]"
+      >
+        <ng-template #header>
+          <tr>
+            <th>{{ 'notifications.created' | translate }}</th>
+            <th>{{ 'notifications.channel' | translate }}</th>
+            <th>{{ 'notifications.recipient' | translate }}</th>
+            <th>{{ 'notifications.message' | translate }}</th>
+            <th>{{ 'common.status' | translate }}</th>
+            <th></th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-message>
+          <tr>
+            <td>{{ message.createdAt | date: 'd MMM, HH:mm' : timeZone }}</td>
+            <td>{{ channelKey(message.channel) | translate }}</td>
+            <td>{{ message.recipient }}</td>
+            <td>
+              {{ message.templateKey ?? ('notifications.manual' | translate) }}
+              @if (message.correlationId) {
+                <div class="muted">{{ message.correlationId }}</div>
+              }
+            </td>
+            <td>
+              <p-tag
+                [value]="statusKey(message.status) | translate"
+                [severity]="statusSeverity(message.status)"
+              />
+              @if (message.attempts > 1) {
+                <div class="muted">
+                  {{ 'notifications.attempts' | translate: { count: message.attempts } }}
+                </div>
+              }
+            </td>
+            <td class="actions">
+              <p-button
+                icon="pi pi-eye"
+                [text]="true"
+                [ariaLabel]="'common.view' | translate"
+                (onClick)="view(message)"
+              />
+              @if (message.canResend) {
+                <p-button
+                  icon="pi pi-refresh"
+                  [text]="true"
+                  [loading]="resending() === message.id"
+                  [ariaLabel]="'notifications.resend' | translate"
+                  (onClick)="resend(message)"
+                />
+              }
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template #emptymessage>
+          <tr>
+            <td colspan="6" class="muted">{{ 'notifications.noMessages' | translate }}</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </p-tabpanel>
+
+    <p-tabpanel value="test">
+      <p class="muted">{{ 'notifications.testIntro' | translate }}</p>
+      <div class="grid-form test-form">
+        <label>
+          {{ 'notifications.channel' | translate }}
+          <p-select [options]="testChannelOptions" optionValue="value" [(ngModel)]="testChannel">
+            <ng-template #selectedItem let-option>{{ option.label | translate }}</ng-template>
+            <ng-template #item let-option>{{ option.label | translate }}</ng-template>
+          </p-select>
+        </label>
+        <label>
+          {{ (testChannel === Email ? 'notifications.email' : 'notifications.phone') | translate }}
+          <input
+            pInputText
+            [(ngModel)]="testRecipient"
+            [placeholder]="testChannel === Email ? 'name@example.com' : '0771234567'"
+          />
+        </label>
+        <label>
+          {{ 'notifications.text' | translate }}
+          <textarea pTextarea rows="3" [(ngModel)]="testText" maxlength="480"></textarea>
+        </label>
+        <div>
+          <p-button
+            [label]="'notifications.send' | translate"
+            icon="pi pi-send"
+            [loading]="testing()"
+            [disabled]="!testRecipient.trim() || !testText.trim()"
+            (onClick)="sendTest()"
+          />
+        </div>
+        @if (testResult(); as result) {
+          <div>
+            <p-tag
+              [value]="statusKey(result.status) | translate"
+              [severity]="statusSeverity(result.status)"
+            />
+            @if (result.error) {
+              <p class="error-text">{{ result.error }}</p>
+            } @else if (result.providerMessageId) {
+              <p class="muted">
+                {{ 'notifications.providerId' | translate: { id: result.providerMessageId } }}
+              </p>
+            }
+          </div>
+        }
+      </div>
+    </p-tabpanel>
+  </p-tabpanels>
+</p-tabs>
+
+<p-dialog
+  [(visible)]="editOpen"
+  [modal]="true"
+  [style]="{ width: '42rem', maxWidth: '95vw' }"
+  [header]="'notifications.editTitle' | translate"
+>
+  @if (editing(); as template) {
+    <p class="muted">
+      {{ 'notifications.keys.' + template.key.replace('.', '_') | translate }} ·
+      {{ channelKey(template.channel) | translate }} ·
+      {{ languageKey(template.language) | translate }}
+    </p>
+    <div class="grid-form edit-form">
+      @if (template.channel !== Sms) {
+        <label>
+          {{ 'notifications.subject' | translate }}
+          <input pInputText [(ngModel)]="editSubject" maxlength="200" />
+        </label>
+      }
+      <label>
+        {{ 'notifications.text' | translate }}
+        <textarea pTextarea rows="6" [(ngModel)]="editBody" maxlength="4000"></textarea>
+      </label>
+      <div class="muted">
+        {{ 'notifications.placeholders' | translate }}
+        @for (name of template.placeholders; track name) {
+          <code>{{ '{{' + name + '}}' }}</code>
+          {{ ' ' }}
+        }
+      </div>
+      @if (template.channel === Sms) {
+        <div class="muted">{{ 'notifications.smsParts' | translate: { count: segments() } }}</div>
+      }
+      @if (unknown().length > 0) {
+        <div class="error-text">
+          {{ 'notifications.unknown' | translate: { names: unknown().join(', ') } }}
+        </div>
+      }
+      @if (missing().length > 0) {
+        <div class="warn-text">
+          {{ 'notifications.missing' | translate: { names: missing().join(', ') } }}
+        </div>
+      }
+      <label class="checkbox">
+        <p-checkbox [(ngModel)]="editActive" [binary]="true" />
+        {{ 'notifications.active' | translate }}
+      </label>
+    </div>
+  }
+  <ng-template #footer>
+    <p-button [label]="'common.cancel' | translate" [text]="true" (onClick)="editOpen = false" />
+    <p-button
+      [label]="'common.save' | translate"
+      [loading]="saving()"
+      [disabled]="!editBody.trim() || unknown().length > 0"
+      (onClick)="save()"
+    />
+  </ng-template>
+</p-dialog>
+
+<p-dialog
+  [(visible)]="viewOpen"
+  [modal]="true"
+  [style]="{ width: '40rem', maxWidth: '95vw' }"
+  [header]="'notifications.messageTitle' | translate"
+>
+  @if (viewing(); as message) {
+    <dl class="details">
+      <dt>{{ 'notifications.recipient' | translate }}</dt>
+      <dd>{{ message.recipient }}</dd>
+      <dt>{{ 'notifications.created' | translate }}</dt>
+      <dd>{{ message.createdAt | date: 'd MMM y, HH:mm' : timeZone }}</dd>
+      @if (message.sentAt) {
+        <dt>{{ 'notifications.sent' | translate }}</dt>
+        <dd>{{ message.sentAt | date: 'd MMM y, HH:mm' : timeZone }}</dd>
+      }
+      @if (message.subject) {
+        <dt>{{ 'notifications.subject' | translate }}</dt>
+        <dd>{{ message.subject }}</dd>
+      }
+      <dt>{{ 'notifications.text' | translate }}</dt>
+      <dd class="template-text">{{ message.body }}</dd>
+      @if (message.providerMessageId) {
+        <dt>{{ 'notifications.provider' | translate }}</dt>
+        <dd>{{ message.providerMessageId }}</dd>
+      }
+      @if (message.error) {
+        <dt>{{ 'notifications.error' | translate }}</dt>
+        <dd class="error-text">{{ message.error }}</dd>
+      }
+    </dl>
+  }
+</p-dialog>

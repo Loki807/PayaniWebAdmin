@@ -14,7 +14,7 @@ import {
   SeatType,
   TripApi,
   VehicleType,
-} from '../../api/trip-api';
+} from '@payani/shared/api/trip-api';
 import { AuthService } from '../../core/auth.service';
 import { enumOptions, vehicleTypeKey } from '../../core/labels';
 import { NotifyService } from '../../core/notify.service';

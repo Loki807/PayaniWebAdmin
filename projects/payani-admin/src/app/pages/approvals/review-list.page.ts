@@ -8,7 +8,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { SelectButtonModule } from 'primeng/selectbutton';
 import { TableLazyLoadEvent, TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
-import { FleetApi, ReviewStatus } from '../../api/fleet-api';
+import { FleetApi, ReviewStatus } from '@payani/shared/api/fleet-api';
 import { reviewStatusKey, reviewStatusSeverity } from '../../core/labels';
 import { NotifyService } from '../../core/notify.service';
 

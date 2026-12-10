@@ -1,0 +1,128 @@
+<div class="container page narrow">
+  <a routerLink="/bookings" class="back">← {{ 'nav.bookings' | translate }}</a>
+  <pw-state
+    [loading]="request.isLoading() && !request.hasValue()"
+    [error]="error()"
+    (retry)="request.reload()"
+  />
+
+  @if (ok(request); as r) {
+    <div class="spread">
+      <h1>{{ 'hire.requestTitle' | translate }}</h1>
+      <pw-badge [tone]="hireStatusTone(r.status)">{{
+        hireStatusKey(r.status) | translate
+      }}</pw-badge>
+    </div>
+
+    <section class="card">
+      <p class="muted">
+        {{ tripTypeKey(r.tripType) | translate }} · {{ vehicleTypeKey(r.vehicleType) | translate }}
+        @if (r.needsAirConditioning) {
+          · {{ 'results.ac' | translate }}
+        }
+      </p>
+      <dl class="summary">
+        <dt>{{ 'hire.pickupAt' | translate }}</dt>
+        <dd>{{ r.pickupAtUtc | lk: 'datetime' : language.current() }}</dd>
+        <dt>{{ 'hire.pickup' | translate }}</dt>
+        <dd>{{ r.pickupAddress }}</dd>
+        <dt>{{ 'hire.drop' | translate }}</dt>
+        <dd>{{ r.dropAddress }}</dd>
+        @if (r.flightNumber) {
+          <dt>{{ 'hire.flightLabel' | translate }}</dt>
+          <dd>{{ r.flightNumber }}</dd>
+        }
+        <dt>{{ 'hire.passengers' | translate }}</dt>
+        <dd>{{ r.passengerCount }} · {{ 'hire.luggage' | translate }} {{ r.luggageCount }}</dd>
+        <dt>{{ 'hire.contact' | translate }}</dt>
+        <dd>{{ r.contactName }}, {{ displayPhone(r.contactPhone) }}</dd>
+      </dl>
+      @if (r.notes) {
+        <p class="small notes">“{{ r.notes }}”</p>
+      }
+    </section>
+
+    @if (actionError(); as message) {
+      <div class="alert alert--danger" role="alert">{{ message }}</div>
+    }
+
+    @if (r.bookingId) {
+      <a class="button" [routerLink]="['/bookings', r.bookingId]">{{
+        'hire.viewBooking' | translate
+      }}</a>
+    } @else if (open()) {
+      <h2>{{ 'hire.quotesTitle' | translate }}</h2>
+      @if (quotes().length === 0) {
+        <div class="card waiting">
+          <span class="spinner" aria-hidden="true"></span>
+          <div>
+            <strong>{{ 'hire.waiting' | translate }}</strong>
+            <p class="muted small">
+              {{
+                'hire.waitingHint'
+                  | translate: { time: (r.expiresAt | lk: 'datetime' : language.current()) }
+              }}
+            </p>
+          </div>
+        </div>
+      }
+      @for (quote of quotes(); track quote.id) {
+        @let methods = methodsFor(quote);
+        @let method = chosen(quote);
+        <section class="card quote">
+          <div class="spread">
+            <strong>{{ quote.operatorName }}</strong>
+            <strong class="price">{{ quote.price | money: quote.currency }}</strong>
+          </div>
+          @if (quote.isFixedPrice) {
+            <pw-badge tone="success">{{ 'hire.fixedPrice' | translate }}</pw-badge>
+          }
+          @if (quote.vehicleDescription) {
+            <p class="small">{{ quote.vehicleDescription }}</p>
+          }
+          @if (quote.message) {
+            <p class="small muted">“{{ quote.message }}”</p>
+          }
+          <p class="small muted">
+            {{
+              'hire.validUntil'
+                | translate: { time: (quote.validUntil | lk: 'datetime' : language.current()) }
+            }}
+          </p>
+          @if (methods.length > 1) {
+            <div class="row" role="radiogroup">
+              @for (option of methods; track option) {
+                <label class="choice">
+                  <input
+                    type="radio"
+                    [name]="'method-' + quote.id"
+                    [checked]="method === option"
+                    (change)="choose(quote, option)"
+                  />
+                  {{
+                    (option === PayHere ? 'payment.methodCard' : 'payment.methodCash') | translate
+                  }}
+                </label>
+              }
+            </div>
+          }
+          @if (method === undefined) {
+            <p class="field__error">{{ 'hire.noPayment' | translate }}</p>
+          } @else {
+            <button type="button" class="button" [disabled]="busy()" (click)="accept(quote)">
+              {{ (method === PayHere ? 'hire.acceptPay' : 'hire.acceptCash') | translate }}
+            </button>
+          }
+        </section>
+      }
+      <button
+        type="button"
+        class="button button--ghost cancel"
+        [disabled]="busy()"
+        (click)="cancel()"
+      >
+        {{ 'hire.cancelRequest' | translate }}
+      </button>
+    }
+  }
+</div>

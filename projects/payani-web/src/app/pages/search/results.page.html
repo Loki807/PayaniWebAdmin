@@ -1,0 +1,153 @@
+<div class="container page">
+  <div class="spread heading">
+    <div>
+      <h1>
+        @if (fromName() && toName()) {
+          {{ fromName() }} → {{ toName() }}
+        } @else {
+          {{ 'results.title' | translate }}
+        }
+      </h1>
+      <p class="muted">{{ day() | lk: 'day' : language.current() }}</p>
+    </div>
+    <button type="button" class="button button--ghost" (click)="editing.set(!editing())">
+      {{ 'results.changeSearch' | translate }}
+    </button>
+  </div>
+
+  @if (editing() || !valid()) {
+    <div class="card">
+      <pw-search-form [initialFrom]="from()" [initialTo]="to()" [initialDate]="day()" />
+    </div>
+  }
+
+  @if (valid()) {
+    <div class="days">
+      <button
+        type="button"
+        class="button button--ghost"
+        [disabled]="day() <= today"
+        (click)="moveDay(-1)"
+      >
+        ← {{ 'results.prevDay' | translate }}
+      </button>
+      <strong>{{ day() | lk: 'day' : language.current() }}</strong>
+      <button type="button" class="button button--ghost" (click)="moveDay(1)">
+        {{ 'results.nextDay' | translate }} →
+      </button>
+    </div>
+
+    <div class="filters" role="group" [attr.aria-label]="'results.filters' | translate">
+      <button
+        type="button"
+        class="chip"
+        [attr.aria-pressed]="filters().acOnly"
+        (click)="toggleAc()"
+      >
+        {{ 'results.acOnly' | translate }}
+      </button>
+      @for (time of times; track time) {
+        <button
+          type="button"
+          class="chip"
+          [attr.aria-pressed]="filters().times.includes(time)"
+          (click)="toggleTime(time)"
+        >
+          {{ 'results.' + time | translate }}
+        </button>
+      }
+      <label class="sort">
+        <span>{{ 'results.sortBy' | translate }}</span>
+        <select [value]="filters().sort" (change)="setSort($any($event.target).value)">
+          <option value="departure">{{ 'results.sortDeparture' | translate }}</option>
+          <option value="price">{{ 'results.sortPrice' | translate }}</option>
+          <option value="duration">{{ 'results.sortDuration' | translate }}</option>
+        </select>
+      </label>
+    </div>
+
+    <pw-state
+      [loading]="results.isLoading()"
+      [loadingText]="'results.searching' | translate"
+      [error]="error()"
+      (retry)="results.reload()"
+    />
+
+    @if (!results.isLoading() && !error()) {
+      @if ((ok(results) ?? []).length === 0) {
+        <div class="card empty">
+          <h2>{{ 'results.none' | translate }}</h2>
+          <p class="muted">{{ 'results.noneHint' | translate }}</p>
+          <button type="button" class="button" (click)="moveDay(1)">
+            {{ 'results.nextDay' | translate }}
+          </button>
+        </div>
+      } @else if (shown().length === 0) {
+        <div class="card empty">
+          <h2>{{ 'results.noneFiltered' | translate }}</h2>
+          <button type="button" class="button button--ghost" (click)="clearFilters()">
+            {{ 'results.clearFilters' | translate }}
+          </button>
+        </div>
+      } @else {
+        <p class="muted small">
+          {{
+            (shown().length === 1 ? 'results.countOne' : 'results.count')
+              | translate: { count: shown().length }
+          }}
+        </p>
+        <ul class="results">
+          @for (trip of shown(); track trip.tripId) {
+            <li class="card trip">
+              <div class="trip__times">
+                <div>
+                  <strong class="time">{{
+                    trip.departureUtc | lk: 'time' : language.current()
+                  }}</strong>
+                  <span class="muted small">{{ trip.from.name }}</span>
+                </div>
+                <div class="duration muted small">
+                  @let d = splitDuration(trip.durationMinutes);
+                  {{ 'results.duration' | translate: { hours: d.hours, minutes: d.minutes } }}
+                  <span class="line" aria-hidden="true"></span>
+                </div>
+                <div>
+                  <strong class="time">{{
+                    trip.arrivalUtc | lk: 'time' : language.current()
+                  }}</strong>
+                  <span class="muted small">{{ trip.to.name }}</span>
+                </div>
+              </div>
+              <div class="trip__info">
+                <strong>{{ trip.operatorName }}</strong>
+                <span class="muted small">
+                  {{ tripTypeKey(trip.tripType) | translate }} ·
+                  {{ (trip.hasAirConditioning ? 'results.ac' : 'results.nonAc') | translate }} ·
+                  {{ trip.routeName }}
+                </span>
+              </div>
+              <div class="trip__price">
+                <strong class="price">{{ trip.fare | money: trip.currency }}</strong>
+                @if (trip.bookingFeePerSeat > 0) {
+                  <span class="muted small">
+                    {{
+                      'results.fee'
+                        | translate: { fee: (trip.bookingFeePerSeat | money: trip.currency) }
+                    }}
+                  </span>
+                }
+                <a
+                  class="button"
+                  [routerLink]="['/trip', trip.tripId]"
+                  [queryParams]="{ from: trip.from.id, to: trip.to.id }"
+                >
+                  {{ 'results.select' | translate }}
+                </a>
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    }
+  }
+</div>

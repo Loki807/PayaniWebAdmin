@@ -1,0 +1,34 @@
+fieldset.card {
+  margin: 0 0 1rem;
+  legend {
+    font-weight: 700;
+    padding: 0 0.25rem;
+  }
+}
+.saved,
+.gender,
+.drop,
+.promo,
+.contact {
+  margin-top: 1rem;
+}
+.methods {
+  gap: 0.6rem;
+}
+.d-block {
+  display: block;
+}
+.summary-card {
+  position: sticky;
+  top: 5rem;
+  .button {
+    margin-top: 1rem;
+  }
+  .release {
+    margin-top: 0.5rem;
+  }
+}
+.empty {
+  text-align: center;
+  padding: 2rem 1rem;
+}

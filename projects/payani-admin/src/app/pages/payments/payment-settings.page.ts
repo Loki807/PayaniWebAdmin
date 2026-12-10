@@ -16,7 +16,7 @@ import {
   PaymentApi,
   PaymentSettingsResponse,
   TripType,
-} from '../../api/payment-api';
+} from '@payani/shared/api/payment-api';
 import { AuthService } from '../../core/auth.service';
 import { enumOptions, optionalTripTypeKey, toIsoDate } from '../../core/labels';
 import { NotifyService } from '../../core/notify.service';

@@ -1,7 +1,39 @@
-# Payani web: admin panel
+# Payani web: customer website and admin panel
 
-Angular 22 workspace for Payani's web front ends. This phase delivers **payani-admin**, the staff panel
-(PrimeNG, English / தமிழ் / සිංහල). The public booking site (`payani-web`, SSR) comes in a later phase.
+Angular 22 workspace for Payani's web front ends:
+
+- **payani-web**: the public booking website (server-side rendered, English / தமிழ் / සිංහල), port 4200
+- **payani-admin**: the staff panel (PrimeNG), port 4300
+- **projects/shared**: the API clients generated from the services' OpenAPI documents and the session and error
+  helpers both apps use
+
+## Customer website (payani-web)
+
+Search buses and shared vans, pick seats on the seat map, check out (passengers, pickup and drop points, booking
+for someone else, promo code), pay with PayHere or cash to the driver, and keep QR tickets under My bookings.
+Customers can cancel with the refund shown first, rate a trip, request a private van or airport transfer and accept
+an operator's quote, and keep saved passengers. The link in the booking SMS opens `/t/<codes>`, which shows the QR
+codes without signing in.
+
+Public pages (home, search results, routes, `/bus/<slug>` and `/van/<slug>`, about, FAQ, contact, terms, privacy,
+refund policy) are rendered on the server in the visitor's language (cookie `payani_lang`, or `?lang=ta|si|en`),
+with titles, descriptions, canonical links and JSON-LD; the server also answers `/sitemap.xml`, `/robots.txt` and
+`/health`. Pages that need the signed-in customer render in the browser.
+
+```bash
+npm ci
+npm run start:web    # http://localhost:4200 (keep this port: PayHere's development return URL points here)
+npm run test:web     # unit tests
+npm run build:web    # production build in dist/payani-web
+PORT=4000 API_INTERNAL_URL=http://localhost:5100 SITE_URL=https://payani.lk npm run serve:ssr:payani-web
+```
+
+`API_INTERNAL_URL` is the gateway as the server reaches it (for example `http://gateway:8080` in docker compose);
+browsers use `apiBaseUrl` from `src/environments`. Sign in with the demo customer **0770000010** and code
+**123456** (Development seed). The support e-mail shown on the site is `supportEmail` in the environment files.
+
+Texts live in `scripts/i18n-web-source.py` (English, Tamil, Sinhala side by side): edit there, then
+`npm run i18n:web` writes `projects/payani-web/src/i18n/*.json`. `npm run i18n:check` checks both apps.
 
 ## What the admin panel does
 
@@ -12,6 +44,7 @@ Angular 22 workspace for Payani's web front ends. This phase delivers **payani-a
 | Operations     | Every owner's schedules, trips (filter, detail, cancel, make trips), airport-transfer prices                                                                                                                                                  | SuperAdmin, Operations                                                                                                      |
 | Pricing        | Price rules (season, route, day), booking fee per seat, refund policies                                                                                                                                                                       | SuperAdmin, Finance                                                                                                         |
 | Sales          | Bookings (search, detail with tickets, cancel with policy or full refund, mark cash collected), payments and refunds (PayHere notifications, retry a failed refund), payment settings (card and cash on or off, cash limit, commission rates) | Cancel a booking: SuperAdmin, Operations. Cash collected, refunds and settings: SuperAdmin, Finance. Every admin role reads |
+| Notifications  | Message wording (SMS, push, e-mail in each language), sent messages with resend, test SMS or e-mail                                                                                                                                           | Every admin role                                                                                                            |
 | Administration | Users (block, unblock, admin roles), audit log                                                                                                                                                                                                | Operations blocks; SuperAdmin sets roles and reads the audit log                                                            |
 
 Sign-in is by phone and one-time code. Only users with an admin role get in. The access token is refreshed
@@ -53,16 +86,16 @@ npm start
 
 ## Commands
 
-| Command                 | What it does                                                                                                   |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `npm start`             | Dev server on port 4300 (gateway `http://localhost:5100`)                                                      |
-| `npm test`              | Unit tests (Vitest)                                                                                            |
-| `npm run build`         | Production build into `dist/payani-admin` (gateway `https://api.payani.lk`)                                    |
-| `npm run lint:format`   | Prettier check                                                                                                 |
-| `npm run i18n:check`    | Every translation key in the code exists in en, ta and si                                                      |
-| `npm run i18n:generate` | Rewrites `public/i18n/*.json` from `scripts/i18n-source.py` (edit translations there)                          |
-| `npm run api:download`  | Saves the OpenAPI documents of the running Identity, Fleet, Trip, Booking and Payment services into `openapi/` |
-| `npm run api:generate`  | Regenerates the typed clients in `src/app/api/` with NSwag                                                     |
+| Command                 | What it does                                                                                                                 |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `npm start`             | Dev server on port 4300 (gateway `http://localhost:5100`)                                                                    |
+| `npm test`              | Unit tests (Vitest)                                                                                                          |
+| `npm run build`         | Production build into `dist/payani-admin` (gateway `https://api.payani.lk`)                                                  |
+| `npm run lint:format`   | Prettier check                                                                                                               |
+| `npm run i18n:check`    | Every translation key in the code exists in en, ta and si                                                                    |
+| `npm run i18n:generate` | Rewrites `public/i18n/*.json` from `scripts/i18n-source.py` (edit translations there)                                        |
+| `npm run api:download`  | Saves the OpenAPI documents of the running Identity, Fleet, Trip, Booking, Payment and Notification services into `openapi/` |
+| `npm run api:generate`  | Regenerates the typed clients in `projects/shared/api/` with NSwag                                                           |
 
 After a backend API change: start the services, then `npm run api:download && npm run api:generate`.
 

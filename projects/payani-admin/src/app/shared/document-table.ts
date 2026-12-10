@@ -4,7 +4,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
 import { TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
-import { DocumentResponse, DocumentStatus, FleetApi } from '../api/fleet-api';
+import { DocumentResponse, DocumentStatus, FleetApi } from '@payani/shared/api/fleet-api';
 import { AuthService } from '../core/auth.service';
 import { documentStatusKey, documentTypeKey } from '../core/labels';
 import { NotifyService } from '../core/notify.service';

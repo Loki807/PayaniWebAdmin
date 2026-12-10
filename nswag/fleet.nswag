@@ -65,7 +65,7 @@
       "templateDirectory": null,
       "serviceHost": null,
       "serviceSchemes": null,
-      "output": "../projects/payani-admin/src/app/api/fleet-api.ts",
+      "output": "../projects/shared/api/fleet-api.ts",
       "newLineBehavior": "LF"
     }
   }

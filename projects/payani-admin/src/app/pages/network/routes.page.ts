@@ -6,7 +6,7 @@ import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
-import { AdminRouteListItem, TripApi } from '../../api/trip-api';
+import { AdminRouteListItem, TripApi } from '@payani/shared/api/trip-api';
 import { AuthService } from '../../core/auth.service';
 import { NotifyService } from '../../core/notify.service';
 import { Can } from '../../core/roles';

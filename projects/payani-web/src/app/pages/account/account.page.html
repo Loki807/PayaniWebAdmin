@@ -1,0 +1,188 @@
+<div class="container page narrow">
+  <h1>{{ 'nav.account' | translate }}</h1>
+
+  <section class="card">
+    <div class="spread">
+      <h2>{{ 'account.profile' | translate }}</h2>
+      @if (!editing() && profile.hasValue()) {
+        <button type="button" class="button button--ghost" (click)="edit()">
+          {{ 'profile.edit' | translate }}
+        </button>
+      }
+    </div>
+    <pw-state
+      [loading]="profile.isLoading()"
+      [error]="profile.error() ? ('errors.network' | translate) : null"
+      (retry)="profile.reload()"
+    />
+    @if (ok(profile); as me) {
+      @if (editing()) {
+        <form class="stack" (submit)="$event.preventDefault(); saveProfile()" novalidate>
+          <label class="field">
+            <span class="field__label">{{ 'checkout.fullName' | translate }}</span>
+            <input type="text" name="name" autocomplete="name" maxlength="100" [(ngModel)]="name" />
+          </label>
+          <label class="field">
+            <span class="field__label">{{ 'account.email' | translate }}</span>
+            <input type="email" name="email" autocomplete="email" [(ngModel)]="email" />
+            <span class="field__hint">{{ 'account.emailHint' | translate }}</span>
+          </label>
+          <label class="field">
+            <span class="field__label">{{ 'account.messageLanguage' | translate }}</span>
+            <select name="language" [(ngModel)]="languageCode">
+              @for (item of languages; track item.code) {
+                <option [ngValue]="item.code">{{ item.label }}</option>
+              }
+            </select>
+          </label>
+          @if (profileError(); as message) {
+            <p class="field__error" role="alert">{{ message }}</p>
+          }
+          <div class="row">
+            <button type="submit" class="button" [disabled]="saving()">
+              {{ (saving() ? 'common.saving' : 'common.save') | translate }}
+            </button>
+            <button type="button" class="button button--ghost" (click)="editing.set(false)">
+              {{ 'common.cancel' | translate }}
+            </button>
+          </div>
+        </form>
+      } @else {
+        <dl class="summary profile">
+          <dt>{{ 'checkout.fullName' | translate }}</dt>
+          <dd>{{ me.fullName || ('profile.noName' | translate) }}</dd>
+          <dt>{{ 'auth.mobile' | translate }}</dt>
+          <dd>{{ displayPhone(me.phoneNumber) }}</dd>
+          <dt>{{ 'account.email' | translate }}</dt>
+          <dd>{{ me.email || '—' }}</dd>
+          <dt>{{ 'account.messageLanguage' | translate }}</dt>
+          <dd>
+            @for (item of languages; track item.code) {
+              @if (item.code === me.languageCode) {
+                {{ item.label }}
+              }
+            }
+          </dd>
+        </dl>
+        @if (saved()) {
+          <p class="alert alert--success saved">{{ 'account.saved' | translate }}</p>
+        }
+      }
+    }
+  </section>
+
+  <section class="card">
+    <div class="spread">
+      <div>
+        <h2>{{ 'passengers.title' | translate }}</h2>
+        <p class="muted small">{{ 'passengers.intro' | translate }}</p>
+      </div>
+      @if (!draft()) {
+        <button type="button" class="button button--ghost" (click)="addPassenger()">
+          {{ 'passengers.add' | translate }}
+        </button>
+      }
+    </div>
+
+    @if (draft(); as d) {
+      <form class="stack draft" (submit)="$event.preventDefault(); savePassenger()" novalidate>
+        <div class="grid-2">
+          <label class="field">
+            <span class="field__label">{{ 'checkout.fullName' | translate }}</span>
+            <input
+              type="text"
+              name="pname"
+              [ngModel]="d.fullName"
+              (ngModelChange)="updateDraft({ fullName: $event })"
+            />
+          </label>
+          <label class="field">
+            <span class="field__label">{{ 'checkout.mobile' | translate }}</span>
+            <input
+              type="tel"
+              name="pphone"
+              placeholder="077 123 4567"
+              [ngModel]="d.phoneNumber"
+              (ngModelChange)="updateDraft({ phoneNumber: $event })"
+            />
+          </label>
+        </div>
+        <div class="row" role="radiogroup" [attr.aria-label]="'checkout.gender' | translate">
+          @for (gender of genders; track gender) {
+            <label class="choice">
+              <input
+                type="radio"
+                name="pgender"
+                [checked]="d.gender === gender"
+                (change)="updateDraft({ gender })"
+              />
+              {{ genderKey(gender) | translate }}
+            </label>
+          }
+        </div>
+        <label class="check">
+          <input
+            type="checkbox"
+            name="pdefault"
+            [checked]="d.isDefault"
+            (change)="updateDraft({ isDefault: $any($event.target).checked })"
+          />
+          <span>{{ 'passengers.makeDefault' | translate }}</span>
+        </label>
+        @if (passengerError(); as message) {
+          <p class="field__error" role="alert">{{ message }}</p>
+        }
+        <div class="row">
+          <button type="submit" class="button" [disabled]="saving()">
+            {{ 'common.save' | translate }}
+          </button>
+          <button type="button" class="button button--ghost" (click)="draft.set(null)">
+            {{ 'common.cancel' | translate }}
+          </button>
+        </div>
+      </form>
+    }
+
+    @if (!draft() && passengerError(); as message) {
+      <p class="field__error" role="alert">{{ message }}</p>
+    }
+
+    @if (ok(passengers); as list) {
+      @if (list.length === 0 && !draft()) {
+        <p class="muted">{{ 'passengers.none' | translate }}</p>
+      }
+      <ul class="passengers">
+        @for (passenger of list; track passenger.id) {
+          <li class="spread">
+            <div>
+              <strong>{{ passenger.fullName }}</strong>
+              @if (passenger.isDefault) {
+                <span class="badge badge--success">{{ 'passengers.default' | translate }}</span>
+              }
+              <div class="muted small">
+                {{ displayPhone(passenger.phoneNumber) }} ·
+                {{ genderKey(passenger.gender) | translate }}
+              </div>
+            </div>
+            <div class="row">
+              <button type="button" class="button button--ghost" (click)="editPassenger(passenger)">
+                {{ 'profile.edit' | translate }}
+              </button>
+              <button
+                type="button"
+                class="button button--ghost remove"
+                (click)="removePassenger(passenger)"
+              >
+                {{ 'passengers.remove' | translate }}
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <button type="button" class="button button--ghost" (click)="signOut()">
+    {{ 'profile.signOut' | translate }}
+  </button>
+</div>

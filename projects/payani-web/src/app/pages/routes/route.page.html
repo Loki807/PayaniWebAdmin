@@ -1,0 +1,90 @@
+<div class="container page">
+  <pw-state [loading]="detail.isLoading()" [error]="error()" (retry)="detail.reload()" />
+
+  @if (notFound()) {
+    <div class="card empty">
+      <h1>{{ 'routes.notFound' | translate }}</h1>
+      <a routerLink="/routes" class="button">{{ 'routes.title' | translate }}</a>
+    </div>
+  }
+
+  @if (ok(detail); as d) {
+    <nav class="crumbs small" aria-label="breadcrumb">
+      <a routerLink="/">Payani</a> › <a routerLink="/routes">{{ 'routes.title' | translate }}</a> ›
+      {{ d.route.from.name }} → {{ d.route.to.name }}
+    </nav>
+    <h1>
+      {{
+        (kind() === 'van' ? 'routes.vanTitle' : 'routes.busTitle')
+          | translate: { from: d.route.from.name, to: d.route.to.name }
+      }}
+    </h1>
+    @let duration = splitDuration(d.route.estimatedDurationMinutes);
+    <p class="muted">
+      {{ d.route.distanceKm }} km ·
+      {{ 'results.duration' | translate: { hours: duration.hours, minutes: duration.minutes } }} ·
+      {{ 'routes.stopsCount' | translate: { count: d.stops.length } }}
+    </p>
+
+    <div class="layout-aside">
+      <div>
+        <section class="card">
+          <h2>{{ 'routes.nextDays' | translate }}</h2>
+          <div class="days">
+            @for (day of days(); track day) {
+              <a
+                class="chip"
+                [routerLink]="['/search']"
+                [queryParams]="{ from: d.route.from.id, to: d.route.to.id, date: day }"
+              >
+                {{ day | lk: 'day' : language.current() }}
+              </a>
+            }
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>{{ 'trip.stops' | translate }}</h2>
+          <ol class="stops">
+            @for (stop of d.stops; track stop.sequence) {
+              @let at = splitDuration(stop.minutesFromStart);
+              <li>
+                <span class="stops__dot" aria-hidden="true"></span>
+                <div>
+                  <strong>{{ stop.stop.name }}</strong>
+                  <div class="muted small">
+                    @if (stop.minutesFromStart > 0) {
+                      {{
+                        'routes.afterStart'
+                          | translate
+                            : { hours: at.hours, minutes: at.minutes, km: stop.distanceFromStartKm }
+                      }}
+                    } @else {
+                      {{ 'routes.start' | translate }}
+                    }
+                    @if (stop.allowsPickup && !stop.allowsDrop) {
+                      · {{ 'routes.pickupOnly' | translate }}
+                    }
+                    @if (stop.allowsDrop && !stop.allowsPickup) {
+                      · {{ 'routes.dropOnly' | translate }}
+                    }
+                  </div>
+                </div>
+              </li>
+            }
+          </ol>
+        </section>
+
+        <section class="card">
+          <h2>{{ 'routes.aboutTitle' | translate }}</h2>
+          <p>{{ 'routes.about' | translate: { from: d.route.from.name, to: d.route.to.name } }}</p>
+        </section>
+      </div>
+
+      <aside class="card">
+        <h2>{{ 'routes.searchOther' | translate }}</h2>
+        <pw-search-form [initialFrom]="d.route.from.id" [initialTo]="d.route.to.id" />
+      </aside>
+    </div>
+  }
+</div>

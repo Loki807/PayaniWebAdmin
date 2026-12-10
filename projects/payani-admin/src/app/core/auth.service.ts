@@ -1,7 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, catchError, finalize, map, of, shareReplay, tap, throwError } from 'rxjs';
-import { IdentityApi } from '../api/identity-api';
+import { IdentityApi } from '@payani/shared/api/identity-api';
 import { AdminRole, AllAdminRoles } from './roles';
 import { Session, loadSession, saveSession, toSession } from './session';
 

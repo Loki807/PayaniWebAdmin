@@ -1,4 +1,4 @@
-import { DaysOfWeek, TripStatus, TripType } from '../api/trip-api';
+import { DaysOfWeek, TripStatus, TripType } from '@payani/shared/api/trip-api';
 import {
   daysKeys,
   enumOptions,

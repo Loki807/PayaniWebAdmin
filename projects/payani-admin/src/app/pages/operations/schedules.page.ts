@@ -8,7 +8,7 @@ import { ButtonModule } from 'primeng/button';
 import { SelectModule } from 'primeng/select';
 import { TableLazyLoadEvent, TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
-import { ScheduleResponse, TripApi } from '../../api/trip-api';
+import { ScheduleResponse, TripApi } from '@payani/shared/api/trip-api';
 import { AuthService } from '../../core/auth.service';
 import { daysKeys, tripTypeKey } from '../../core/labels';
 import { NotifyService } from '../../core/notify.service';

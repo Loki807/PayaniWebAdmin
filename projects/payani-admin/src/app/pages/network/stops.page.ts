@@ -9,7 +9,12 @@ import { SelectModule } from 'primeng/select';
 import { TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
-import { AdminPickupPointResponse, AdminStopResponse, StopType, TripApi } from '../../api/trip-api';
+import {
+  AdminPickupPointResponse,
+  AdminStopResponse,
+  StopType,
+  TripApi,
+} from '@payani/shared/api/trip-api';
 import { AuthService } from '../../core/auth.service';
 import { enumOptions, stopTypeKey } from '../../core/labels';
 import { NotifyService } from '../../core/notify.service';
