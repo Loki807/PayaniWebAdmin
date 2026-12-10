@@ -432,6 +432,398 @@ export class BookingApi {
     }
 
     /**
+     * Promo codes with how often they were used and the discount given
+     * @param search (optional) 
+     * @param isActive (optional) 
+     * @param page (optional) 
+     * @param pageSize (optional) 
+     * @return OK
+     */
+    getAdminPromoCodes(search?: string | undefined, isActive?: boolean | undefined, page?: number | undefined, pageSize?: number | undefined): Observable<PagedResultOfPromoCodeResponse> {
+        let url_ = this.baseUrl + "/api/booking/admin/promo-codes?";
+        if (search === null)
+            throw new globalThis.Error("The parameter 'search' cannot be null.");
+        else if (search !== undefined)
+            url_ += "search=" + encodeURIComponent("" + search) + "&";
+        if (isActive === null)
+            throw new globalThis.Error("The parameter 'isActive' cannot be null.");
+        else if (isActive !== undefined)
+            url_ += "isActive=" + encodeURIComponent("" + isActive) + "&";
+        if (page === null)
+            throw new globalThis.Error("The parameter 'page' cannot be null.");
+        else if (page !== undefined)
+            url_ += "page=" + encodeURIComponent("" + page) + "&";
+        if (pageSize === null)
+            throw new globalThis.Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "pageSize=" + encodeURIComponent("" + pageSize) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGetAdminPromoCodes(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGetAdminPromoCodes(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PagedResultOfPromoCodeResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PagedResultOfPromoCodeResponse>;
+        }));
+    }
+
+    protected processGetAdminPromoCodes(response: HttpResponseBase): Observable<PagedResultOfPromoCodeResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as PagedResultOfPromoCodeResponse;
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * Create a promo code: percent or fixed amount, dates, limits, and optionally one trip type or route
+     * @return OK
+     */
+    postAdminPromoCodes(body: CreatePromoCodeRequest): Observable<PromoCodeResponse> {
+        let url_ = this.baseUrl + "/api/booking/admin/promo-codes";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPostAdminPromoCodes(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPostAdminPromoCodes(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PromoCodeResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PromoCodeResponse>;
+        }));
+    }
+
+    protected processPostAdminPromoCodes(response: HttpResponseBase): Observable<PromoCodeResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as PromoCodeResponse;
+            return _observableOf(result200);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            result400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as HttpValidationProblemDetails;
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            }));
+        } else if (status === 409) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result409: any = null;
+            result409 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as ProblemDetails;
+            return throwException("Conflict", status, _responseText, _headers, result409);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * The latest 200 bookings that used the code
+     * @return OK
+     */
+    getAdminPromoCodesByPromoIdRedemptions(promoId: string): Observable<PromoRedemptionResponse[]> {
+        let url_ = this.baseUrl + "/api/booking/admin/promo-codes/{promoId}/redemptions";
+        if (promoId === undefined || promoId === null)
+            throw new globalThis.Error("The parameter 'promoId' must be defined.");
+        url_ = url_.replace("{promoId}", encodeURIComponent("" + promoId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGetAdminPromoCodesByPromoIdRedemptions(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGetAdminPromoCodesByPromoIdRedemptions(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PromoRedemptionResponse[]>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PromoRedemptionResponse[]>;
+        }));
+    }
+
+    protected processGetAdminPromoCodesByPromoIdRedemptions(response: HttpResponseBase): Observable<PromoRedemptionResponse[]> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as PromoRedemptionResponse[];
+            return _observableOf(result200);
+            }));
+        } else if (status === 404) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result404: any = null;
+            result404 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as ProblemDetails;
+            return throwException("Not Found", status, _responseText, _headers, result404);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * Change the description, end date, cap and limits
+     * @return OK
+     */
+    putAdminPromoCodesByPromoId(promoId: string, body: UpdatePromoCodeRequest): Observable<PromoCodeResponse> {
+        let url_ = this.baseUrl + "/api/booking/admin/promo-codes/{promoId}";
+        if (promoId === undefined || promoId === null)
+            throw new globalThis.Error("The parameter 'promoId' must be defined.");
+        url_ = url_.replace("{promoId}", encodeURIComponent("" + promoId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("put", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPutAdminPromoCodesByPromoId(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPutAdminPromoCodesByPromoId(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PromoCodeResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PromoCodeResponse>;
+        }));
+    }
+
+    protected processPutAdminPromoCodesByPromoId(response: HttpResponseBase): Observable<PromoCodeResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as PromoCodeResponse;
+            return _observableOf(result200);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            result400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as HttpValidationProblemDetails;
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            }));
+        } else if (status === 404) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result404: any = null;
+            result404 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as ProblemDetails;
+            return throwException("Not Found", status, _responseText, _headers, result404);
+            }));
+        } else if (status === 422) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result422: any = null;
+            result422 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as ProblemDetails;
+            return throwException("Unprocessable Content", status, _responseText, _headers, result422);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    postAdminPromoCodesByPromoIdActivate(promoId: string): Observable<PromoCodeResponse> {
+        let url_ = this.baseUrl + "/api/booking/admin/promo-codes/{promoId}/activate";
+        if (promoId === undefined || promoId === null)
+            throw new globalThis.Error("The parameter 'promoId' must be defined.");
+        url_ = url_.replace("{promoId}", encodeURIComponent("" + promoId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPostAdminPromoCodesByPromoIdActivate(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPostAdminPromoCodesByPromoIdActivate(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PromoCodeResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PromoCodeResponse>;
+        }));
+    }
+
+    protected processPostAdminPromoCodesByPromoIdActivate(response: HttpResponseBase): Observable<PromoCodeResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as PromoCodeResponse;
+            return _observableOf(result200);
+            }));
+        } else if (status === 404) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result404: any = null;
+            result404 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as ProblemDetails;
+            return throwException("Not Found", status, _responseText, _headers, result404);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    postAdminPromoCodesByPromoIdDeactivate(promoId: string): Observable<PromoCodeResponse> {
+        let url_ = this.baseUrl + "/api/booking/admin/promo-codes/{promoId}/deactivate";
+        if (promoId === undefined || promoId === null)
+            throw new globalThis.Error("The parameter 'promoId' must be defined.");
+        url_ = url_.replace("{promoId}", encodeURIComponent("" + promoId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPostAdminPromoCodesByPromoIdDeactivate(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPostAdminPromoCodesByPromoIdDeactivate(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PromoCodeResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PromoCodeResponse>;
+        }));
+    }
+
+    protected processPostAdminPromoCodesByPromoIdDeactivate(response: HttpResponseBase): Observable<PromoCodeResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as PromoCodeResponse;
+            return _observableOf(result200);
+            }));
+        } else if (status === 404) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result404: any = null;
+            result404 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as ProblemDetails;
+            return throwException("Not Found", status, _responseText, _headers, result404);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
      * Payment methods the customer may pick now (card through PayHere, cash to the driver) and the cash limit
      * @return OK
      */
@@ -2376,6 +2768,26 @@ export interface CreateHoldRequest {
     seatCount?: number | undefined;
 }
 
+export interface CreatePromoCodeRequest {
+    code: string;
+    description: string;
+    discountType: DiscountType;
+    value: number;
+    validFrom: string;
+    validTo: string;
+    maxDiscount?: number | undefined;
+    minOrderAmount?: number | undefined;
+    usageLimit?: number | undefined;
+    perUserLimit: number;
+    tripType?: TripType;
+    routeId?: string | undefined;
+}
+
+export enum DiscountType {
+    Percent = 1,
+    FixedAmount = 2,
+}
+
 export interface HireJob {
     bookingId: string;
     tripId: string;
@@ -2564,6 +2976,16 @@ export interface PagedResultOfHireRequestResponse {
     readonly hasPreviousPage: boolean;
 }
 
+export interface PagedResultOfPromoCodeResponse {
+    items: PromoCodeResponse[];
+    page: number;
+    pageSize: number;
+    totalCount: number;
+    readonly totalPages: number;
+    readonly hasNextPage: boolean;
+    readonly hasPreviousPage: boolean;
+}
+
 export enum PassengerGender {
     Unspecified = 0,
     Female = 1,
@@ -2624,6 +3046,33 @@ export interface ProblemDetails {
     instance?: string | undefined;
 
     [key: string]: any;
+}
+
+export interface PromoCodeResponse {
+    id: string;
+    code: string;
+    description: string;
+    discountType: DiscountType;
+    value: number;
+    maxDiscount?: number | undefined;
+    minOrderAmount?: number | undefined;
+    validFrom: string;
+    validTo: string;
+    usageLimit?: number | undefined;
+    perUserLimit: number;
+    usedCount: number;
+    tripType?: TripType;
+    routeId?: string | undefined;
+    isActive: boolean;
+    totalDiscount: number;
+}
+
+export interface PromoRedemptionResponse {
+    bookingId: string;
+    bookingReference?: string | undefined;
+    userId: string;
+    discountAmount: number;
+    redeemedAt: string;
 }
 
 export enum QuoteStatus {
@@ -2716,6 +3165,14 @@ export enum TripType {
     SharedVan = 2,
     PrivateHire = 3,
     AirportTransfer = 4,
+}
+
+export interface UpdatePromoCodeRequest {
+    description: string;
+    validTo: string;
+    maxDiscount?: number | undefined;
+    usageLimit?: number | undefined;
+    perUserLimit: number;
 }
 
 export enum VehicleType {

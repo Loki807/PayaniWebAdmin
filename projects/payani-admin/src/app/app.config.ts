@@ -18,6 +18,7 @@ import { FLEET_API_BASE_URL } from '@payani/shared/api/fleet-api';
 import { IDENTITY_API_BASE_URL } from '@payani/shared/api/identity-api';
 import { NOTIFICATION_API_BASE_URL } from '@payani/shared/api/notification-api';
 import { PAYMENT_API_BASE_URL } from '@payani/shared/api/payment-api';
+import { REPORTING_API_BASE_URL } from '@payani/shared/api/reporting-api';
 import { TRIP_API_BASE_URL } from '@payani/shared/api/trip-api';
 import { routes } from './app.routes';
 import { authInterceptor } from './core/auth.interceptor';
@@ -43,6 +44,7 @@ export const appConfig: ApplicationConfig = {
     { provide: BOOKING_API_BASE_URL, useValue: environment.apiBaseUrl },
     { provide: PAYMENT_API_BASE_URL, useValue: environment.apiBaseUrl },
     { provide: NOTIFICATION_API_BASE_URL, useValue: environment.apiBaseUrl },
+    { provide: REPORTING_API_BASE_URL, useValue: environment.apiBaseUrl },
     MessageService,
     ConfirmationService,
     provideAppInitializer(() => inject(LanguageService).init()),

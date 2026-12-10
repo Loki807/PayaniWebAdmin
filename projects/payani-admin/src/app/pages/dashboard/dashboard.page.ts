@@ -2,12 +2,12 @@ import { Component, inject, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { CardModule } from 'primeng/card';
 import { FleetApi, FleetSummary } from '@payani/shared/api/fleet-api';
 import { TripAdminSummary, TripApi } from '@payani/shared/api/trip-api';
 import { AuthService } from '../../core/auth.service';
 import { NotifyService } from '../../core/notify.service';
 import { Can } from '../../core/roles';
+import { SalesOverview } from '../reports/sales-overview';
 
 interface Stat {
   label: string;
@@ -16,10 +16,10 @@ interface Stat {
   attention?: boolean;
 }
 
-/** What needs attention today: the review queue and the next seven days of trips. */
+/** Sales for a date range, then what needs attention today: the review queue and the next seven days of trips. */
 @Component({
   selector: 'pa-dashboard',
-  imports: [NgTemplateOutlet, RouterLink, TranslatePipe, CardModule],
+  imports: [NgTemplateOutlet, RouterLink, TranslatePipe, SalesOverview],
   templateUrl: './dashboard.page.html',
 })
 export class DashboardPage {
@@ -28,7 +28,6 @@ export class DashboardPage {
   private readonly notify = inject(NotifyService);
   protected readonly auth = inject(AuthService);
   protected readonly canReview = this.auth.hasAnyRole(Can.review);
-  protected readonly canPrice = this.auth.hasAnyRole(Can.price);
 
   protected readonly fleetStats = signal<Stat[]>([]);
   protected readonly tripStats = signal<Stat[]>([]);

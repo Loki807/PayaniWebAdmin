@@ -1,0 +1,319 @@
+<div class="page-header">
+  <h1>{{ 'nav.campaigns' | translate }}</h1>
+  @if (canEdit) {
+    <p-button icon="pi pi-plus" [label]="'campaigns.new' | translate" (onClick)="create()" />
+  }
+</div>
+
+<p class="muted">{{ 'campaigns.intro' | translate }}</p>
+
+<div class="toolbar">
+  <p-select
+    [options]="statusOptions"
+    optionValue="value"
+    [(ngModel)]="status"
+    (onChange)="filter()"
+    [showClear]="true"
+    [placeholder]="'common.status' | translate"
+  >
+    <ng-template #selectedItem let-option>{{ option.label | translate }}</ng-template>
+    <ng-template #item let-option>{{ option.label | translate }}</ng-template>
+  </p-select>
+</div>
+
+<p-table
+  [value]="campaigns()"
+  [lazy]="true"
+  (onLazyLoad)="load($event)"
+  [loading]="loading()"
+  [paginator]="true"
+  [rows]="rows"
+  [first]="first"
+  [totalRecords]="total()"
+  [rowsPerPageOptions]="[25, 50, 100]"
+>
+  <ng-template #header>
+    <tr>
+      <th>{{ 'common.name' | translate }}</th>
+      <th>{{ 'campaigns.channel' | translate }}</th>
+      <th>{{ 'campaigns.audience' | translate }}</th>
+      <th>{{ 'campaigns.when' | translate }}</th>
+      <th>{{ 'campaigns.delivery' | translate }}</th>
+      <th>{{ 'common.status' | translate }}</th>
+      <th></th>
+    </tr>
+  </ng-template>
+  <ng-template #body let-campaign>
+    <tr>
+      <td>
+        <strong>{{ campaign.name }}</strong>
+        <div class="muted template-text">{{ campaign.body.en }}</div>
+      </td>
+      <td>{{ 'enums.channel.' + (campaign.channel === Push ? 'Push' : 'Sms') | translate }}</td>
+      <td>
+        {{ audienceKey(campaign.audience) | translate }}
+        @if (campaign.routeId) {
+          <div class="muted">{{ routeName(campaign.routeId) }}</div>
+        }
+      </td>
+      <td>
+        @if (campaign.completedAt) {
+          {{ campaign.completedAt | date: 'd MMM y, HH:mm' : timeZone }}
+        } @else if (campaign.scheduledAt) {
+          {{ campaign.scheduledAt | date: 'd MMM y, HH:mm' : timeZone }}
+        } @else {
+          <span class="muted">{{ 'campaigns.notScheduled' | translate }}</span>
+        }
+        <div class="muted">
+          {{
+            'campaigns.createdBy'
+              | translate: { date: (campaign.createdAt | date: 'd MMM' : timeZone) }
+          }}
+        </div>
+      </td>
+      <td>
+        @if (campaign.recipientCount > 0 || campaign.sentCount > 0) {
+          {{
+            'campaigns.deliveryCounts'
+              | translate
+                : {
+                    sent: campaign.sentCount,
+                    failed: campaign.failedCount,
+                    total: campaign.recipientCount,
+                  }
+          }}
+        } @else {
+          <span class="muted">–</span>
+        }
+      </td>
+      <td>
+        <p-tag
+          [value]="statusKey(campaign.status) | translate"
+          [severity]="statusSeverity(campaign.status)"
+        />
+      </td>
+      <td class="actions">
+        @if (canEdit) {
+          @if (actionsFor(campaign.status).edit) {
+            <p-button
+              icon="pi pi-pencil"
+              [text]="true"
+              (onClick)="edit(campaign)"
+              [ariaLabel]="'common.edit' | translate"
+            />
+          }
+          @if (actionsFor(campaign.status).schedule) {
+            <p-button
+              icon="pi pi-clock"
+              [text]="true"
+              (onClick)="openSchedule(campaign)"
+              [ariaLabel]="'campaigns.schedule' | translate"
+            />
+          }
+          @if (actionsFor(campaign.status).send) {
+            <p-button
+              icon="pi pi-send"
+              [text]="true"
+              (onClick)="sendNow(campaign)"
+              [ariaLabel]="'campaigns.sendNow' | translate"
+            />
+          }
+          @if (actionsFor(campaign.status).unschedule) {
+            <p-button
+              icon="pi pi-pause"
+              [text]="true"
+              (onClick)="unschedule(campaign)"
+              [ariaLabel]="'campaigns.unschedule' | translate"
+            />
+          }
+          @if (actionsFor(campaign.status).cancel) {
+            <p-button
+              icon="pi pi-ban"
+              [text]="true"
+              severity="danger"
+              (onClick)="cancel(campaign)"
+              [ariaLabel]="'campaigns.cancel' | translate"
+            />
+          }
+        }
+      </td>
+    </tr>
+  </ng-template>
+  <ng-template #emptymessage>
+    <tr>
+      <td colspan="7" class="muted">{{ 'campaigns.none' | translate }}</td>
+    </tr>
+  </ng-template>
+</p-table>
+
+<p-dialog
+  [header]="(editing ? 'campaigns.edit' : 'campaigns.new') | translate"
+  [(visible)]="editOpen"
+  [modal]="true"
+  [style]="{ width: '48rem' }"
+>
+  <div class="grid-form">
+    <label class="wide">
+      {{ 'common.name' | translate }}
+      <input pInputText [(ngModel)]="form.name" maxlength="120" />
+    </label>
+    <label>
+      {{ 'campaigns.channel' | translate }}
+      <p-select
+        [options]="channelOptions"
+        optionValue="value"
+        [(ngModel)]="form.channel"
+        (onChange)="countAudience()"
+        [disabled]="!!editing"
+        appendTo="body"
+      >
+        <ng-template #selectedItem let-option>{{ option.label | translate }}</ng-template>
+        <ng-template #item let-option>{{ option.label | translate }}</ng-template>
+      </p-select>
+    </label>
+    <label>
+      {{ 'campaigns.audience' | translate }}
+      <p-select
+        [options]="audienceOptions"
+        optionValue="value"
+        [(ngModel)]="form.audience"
+        (onChange)="countAudience()"
+        appendTo="body"
+      >
+        <ng-template #selectedItem let-option>{{ option.label | translate }}</ng-template>
+        <ng-template #item let-option>{{ option.label | translate }}</ng-template>
+      </p-select>
+    </label>
+    @if (form.audience === CustomersOfRoute) {
+      <label class="wide">
+        {{ 'common.route' | translate }}
+        <p-select
+          [options]="lookups.routes()"
+          optionLabel="name"
+          optionValue="id"
+          [(ngModel)]="form.routeId"
+          (onChange)="countAudience()"
+          [filter]="true"
+          appendTo="body"
+        />
+      </label>
+    }
+    <p class="wide muted">
+      @if (recipients() !== null) {
+        {{
+          (form.channel === Push ? 'campaigns.reachPush' : 'campaigns.reachSms')
+            | translate: { count: recipients() }
+        }}
+      } @else {
+        {{ 'common.loading' | translate }}
+      }
+    </p>
+  </div>
+
+  <p-tabs [(value)]="language">
+    <p-tablist>
+      @for (lang of languages; track lang.code) {
+        <p-tab [value]="lang.code">
+          {{ lang.label | translate }}
+          @if (hasProblem(lang.code)) {
+            <i class="pi pi-exclamation-circle error-text"></i>
+          }
+        </p-tab>
+      }
+    </p-tablist>
+    <p-tabpanels>
+      @for (lang of languages; track lang.code) {
+        <p-tabpanel [value]="lang.code">
+          <div class="grid-form edit-form">
+            @if (form.channel === Push) {
+              <label>
+                {{ 'campaigns.title' | translate }}
+                <input pInputText [(ngModel)]="form.title[lang.code]" />
+                <small [class.error-text]="form.title[lang.code].length > limits.pushTitle">
+                  {{ form.title[lang.code].length }} / {{ limits.pushTitle }}
+                </small>
+              </label>
+            }
+            <label>
+              {{ 'campaigns.body' | translate }}
+              <textarea pTextarea [(ngModel)]="form.body[lang.code]" rows="5"></textarea>
+              <small
+                [class.error-text]="
+                  form.body[lang.code].length > bodyLimit(form.channel, lang.code)
+                "
+              >
+                {{ form.body[lang.code].length }} / {{ bodyLimit(form.channel, lang.code) }}
+                @if (form.channel === Sms && form.body[lang.code]) {
+                  ·
+                  {{
+                    'notifications.smsParts' | translate: { count: smsParts(form.body[lang.code]) }
+                  }}
+                }
+              </small>
+            </label>
+            @if (lang.code !== 'en') {
+              <p class="muted">{{ 'campaigns.fallbackHint' | translate }}</p>
+            }
+          </div>
+        </p-tabpanel>
+      }
+    </p-tabpanels>
+  </p-tabs>
+
+  @for (problem of problems; track problem.field + problem.language) {
+    <p class="error-text">
+      {{ problem.key | translate }} ({{ 'campaigns.' + problem.field | translate }},
+      {{ problem.language.toUpperCase() }})
+    </p>
+  }
+
+  <ng-template #footer>
+    <p-button
+      [label]="'common.cancel' | translate"
+      severity="secondary"
+      [text]="true"
+      (onClick)="editOpen = false"
+    />
+    <p-button
+      [label]="'common.save' | translate"
+      [disabled]="!formValid || saving()"
+      [loading]="saving()"
+      (onClick)="save()"
+    />
+  </ng-template>
+</p-dialog>
+
+<p-dialog
+  [header]="'campaigns.schedule' | translate"
+  [(visible)]="scheduleOpen"
+  [modal]="true"
+  [style]="{ width: '28rem' }"
+>
+  <div class="grid-form edit-form">
+    <label>
+      {{ 'campaigns.sendAt' | translate }}
+      <p-datepicker
+        [(ngModel)]="scheduleAt"
+        [showTime]="true"
+        hourFormat="24"
+        dateFormat="yy-mm-dd"
+        appendTo="body"
+      />
+    </label>
+    <p class="muted">{{ 'campaigns.scheduleHint' | translate }}</p>
+  </div>
+  <ng-template #footer>
+    <p-button
+      [label]="'common.cancel' | translate"
+      severity="secondary"
+      [text]="true"
+      (onClick)="scheduleOpen = false"
+    />
+    <p-button
+      [label]="'campaigns.schedule' | translate"
+      [disabled]="!scheduleValid || saving()"
+      [loading]="saving()"
+      (onClick)="schedule()"
+    />
+  </ng-template>
+</p-dialog>

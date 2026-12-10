@@ -114,6 +114,26 @@ export const routes: Routes = [
           import('./pages/payments/payment-settings.page').then((m) => m.PaymentSettingsPage),
       },
       {
+        path: 'payouts',
+        canActivate: [roleGuard],
+        data: { roles: Can.finance },
+        loadComponent: () => import('./pages/payouts/payouts.page').then((m) => m.PayoutsPage),
+      },
+      {
+        path: 'promo-codes',
+        canActivate: [roleGuard],
+        data: { roles: Can.admin },
+        loadComponent: () =>
+          import('./pages/marketing/promo-codes.page').then((m) => m.PromoCodesPage),
+      },
+      {
+        path: 'campaigns',
+        canActivate: [roleGuard],
+        data: { roles: Can.admin },
+        loadComponent: () =>
+          import('./pages/marketing/campaigns.page').then((m) => m.CampaignsPage),
+      },
+      {
         path: 'notifications',
         canActivate: [roleGuard],
         data: { roles: Can.admin },

@@ -1,0 +1,279 @@
+<div class="page-header">
+  <h1>{{ 'nav.payouts' | translate }}</h1>
+  <div class="actions">
+    <p-button
+      icon="pi pi-download"
+      [label]="'payouts.report' | translate"
+      severity="secondary"
+      [disabled]="busy()"
+      (onClick)="downloadReport()"
+    />
+    <p-button
+      icon="pi pi-play"
+      [label]="'payouts.generate' | translate"
+      [disabled]="busy() || !canGenerate"
+      (onClick)="generate()"
+    />
+  </div>
+</div>
+
+<p class="muted">{{ 'payouts.intro' | translate }}</p>
+
+<div class="toolbar">
+  <p-datepicker
+    [ngModel]="week"
+    (ngModelChange)="pickWeek($event)"
+    [readonlyInput]="true"
+    [firstDayOfWeek]="1"
+    dateFormat="yy-mm-dd"
+    [showIcon]="true"
+  />
+  <span>
+    {{ 'payouts.week' | translate }}: {{ week | date: 'd MMM' }} – {{ weekEnd | date: 'd MMM y' }}
+  </span>
+  <p-select
+    [options]="statusOptions"
+    optionValue="value"
+    [(ngModel)]="status"
+    (onChange)="filter()"
+    [showClear]="true"
+    [placeholder]="'common.status' | translate"
+  >
+    <ng-template #selectedItem let-option>{{ option.label | translate }}</ng-template>
+    <ng-template #item let-option>{{ option.label | translate }}</ng-template>
+  </p-select>
+  @if (payouts().length > 0) {
+    <strong>{{ 'payouts.pageTotal' | translate }}: LKR {{ weekTotal() | number: '1.2-2' }}</strong>
+  }
+</div>
+
+<p-table
+  [value]="payouts()"
+  [lazy]="true"
+  (onLazyLoad)="load($event)"
+  [loading]="loading()"
+  [paginator]="true"
+  [rows]="rows"
+  [first]="first"
+  [totalRecords]="total()"
+  [rowsPerPageOptions]="[25, 50, 100]"
+>
+  <ng-template #header>
+    <tr>
+      <th>{{ 'common.owner' | translate }}</th>
+      <th>{{ 'payouts.fares' | translate }}</th>
+      <th>{{ 'payouts.commission' | translate }}</th>
+      <th>{{ 'payouts.refunds' | translate }}</th>
+      <th>{{ 'payouts.cash' | translate }}</th>
+      <th>{{ 'payouts.net' | translate }}</th>
+      <th>{{ 'common.status' | translate }}</th>
+      <th></th>
+    </tr>
+  </ng-template>
+  <ng-template #body let-payout>
+    <tr>
+      <td>
+        <strong>{{ payout.ownerName ?? payout.ownerId }}</strong>
+        @if (!payout.hasBankAccount) {
+          <div class="warn-text">{{ 'payouts.noBank' | translate }}</div>
+        }
+      </td>
+      <td>{{ payout.fares | number: '1.2-2' }}</td>
+      <td>{{ payout.commission | number: '1.2-2' }}</td>
+      <td>{{ payout.refunds | number: '1.2-2' }}</td>
+      <td>{{ payout.cashCollected | number: '1.2-2' }}</td>
+      <td>
+        <strong>{{ payout.currency }} {{ payout.netAmount | number: '1.2-2' }}</strong>
+      </td>
+      <td>
+        <p-tag
+          [value]="statusKey(payout.status) | translate"
+          [severity]="statusSeverity(payout.status)"
+        />
+        @if (payout.bankReference) {
+          <div class="muted">{{ payout.bankReference }}</div>
+        }
+      </td>
+      <td class="actions">
+        <p-button
+          icon="pi pi-search"
+          [text]="true"
+          (onClick)="open(payout)"
+          [ariaLabel]="'common.view' | translate"
+        />
+        @if (actionsFor(payout.status).approve) {
+          <p-button
+            icon="pi pi-check"
+            [text]="true"
+            [disabled]="busy() || !payout.hasBankAccount"
+            (onClick)="approve(payout)"
+            [ariaLabel]="'payouts.approve' | translate"
+          />
+        }
+      </td>
+    </tr>
+  </ng-template>
+  <ng-template #emptymessage>
+    <tr>
+      <td colspan="8" class="muted">{{ 'payouts.none' | translate }}</td>
+    </tr>
+  </ng-template>
+</p-table>
+
+<p-dialog
+  [header]="'payouts.detail' | translate"
+  [(visible)]="detailOpen"
+  [modal]="true"
+  [style]="{ width: '56rem' }"
+>
+  @if (detail(); as item) {
+    <dl class="details">
+      <dt>{{ 'common.owner' | translate }}</dt>
+      <dd>{{ item.payout.ownerName ?? item.payout.ownerId }}</dd>
+      <dt>{{ 'payouts.week' | translate }}</dt>
+      <dd>{{ item.payout.periodStart }} – {{ item.payout.periodEnd }}</dd>
+      <dt>{{ 'payouts.net' | translate }}</dt>
+      <dd>
+        <strong>{{ item.payout.currency }} {{ item.payout.netAmount | number: '1.2-2' }}</strong>
+      </dd>
+      <dt>{{ 'common.status' | translate }}</dt>
+      <dd>
+        <p-tag
+          [value]="statusKey(item.payout.status) | translate"
+          [severity]="statusSeverity(item.payout.status)"
+        />
+      </dd>
+      @if (item.payee; as payee) {
+        <dt>{{ 'payouts.bank' | translate }}</dt>
+        <dd>
+          @if (payee.accountNumber) {
+            {{ payee.accountName }} · {{ payee.accountNumber }}<br />
+            <span class="muted">{{ payee.bankName }}, {{ payee.branchName }}</span>
+          } @else {
+            <span class="warn-text">{{ 'payouts.noBank' | translate }}</span>
+          }
+        </dd>
+        <dt>{{ 'payouts.phone' | translate }}</dt>
+        <dd>{{ payee.phoneNumber }}</dd>
+      }
+      @if (item.approvedAt) {
+        <dt>{{ 'payouts.approvedAt' | translate }}</dt>
+        <dd>{{ item.approvedAt | date: 'd MMM y, HH:mm' : timeZone }}</dd>
+      }
+      @if (item.payout.paidAt) {
+        <dt>{{ 'payouts.paidAt' | translate }}</dt>
+        <dd>
+          {{ item.payout.paidAt | date: 'd MMM y, HH:mm' : timeZone }} ·
+          {{ item.payout.bankReference }}
+        </dd>
+      }
+      @if (item.notes) {
+        <dt>{{ 'payouts.notes' | translate }}</dt>
+        <dd>{{ item.notes }}</dd>
+      }
+    </dl>
+
+    <h3>{{ 'payouts.entries' | translate }}</h3>
+    <p-table [value]="item.entries" size="small" [scrollable]="true" scrollHeight="20rem">
+      <ng-template #header>
+        <tr>
+          <th>{{ 'payouts.date' | translate }}</th>
+          <th>{{ 'payouts.type' | translate }}</th>
+          <th>{{ 'payouts.description' | translate }}</th>
+          <th>{{ 'payouts.amount' | translate }}</th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-entry>
+        <tr>
+          <td>{{ entry.occurredAt | date: 'd MMM, HH:mm' : timeZone }}</td>
+          <td>{{ ledgerKey(entry.entryType) | translate }}</td>
+          <td>{{ entry.description }}</td>
+          <td [class.error-text]="entry.amount < 0">{{ entry.amount | number: '1.2-2' }}</td>
+        </tr>
+      </ng-template>
+    </p-table>
+
+    <div class="actions dialog-actions">
+      @if (actionsFor(item.payout.status).approve) {
+        <p-button
+          icon="pi pi-check"
+          [label]="'payouts.approve' | translate"
+          [disabled]="busy() || !item.payout.hasBankAccount"
+          (onClick)="approve(item.payout)"
+        />
+      }
+      @if (actionsFor(item.payout.status).paid) {
+        <p-button
+          icon="pi pi-wallet"
+          [label]="'payouts.markPaid' | translate"
+          [disabled]="busy()"
+          (onClick)="startAction('paid')"
+        />
+      }
+      @if (actionsFor(item.payout.status).failed) {
+        <p-button
+          icon="pi pi-times-circle"
+          [label]="'payouts.markFailed' | translate"
+          severity="danger"
+          [outlined]="true"
+          [disabled]="busy()"
+          (onClick)="startAction('failed')"
+        />
+      }
+      @if (actionsFor(item.payout.status).cancel) {
+        <p-button
+          icon="pi pi-ban"
+          [label]="'payouts.cancel' | translate"
+          severity="secondary"
+          [outlined]="true"
+          [disabled]="busy()"
+          (onClick)="startAction('cancel')"
+        />
+      }
+    </div>
+  } @else {
+    <p class="muted">{{ 'common.loading' | translate }}</p>
+  }
+</p-dialog>
+
+<p-dialog
+  [header]="
+    (action === 'paid'
+      ? 'payouts.markPaid'
+      : action === 'failed'
+        ? 'payouts.markFailed'
+        : 'payouts.cancel'
+    ) | translate
+  "
+  [(visible)]="actionOpen"
+  [modal]="true"
+  [style]="{ width: '30rem' }"
+>
+  <div class="grid-form edit-form">
+    <label>
+      {{ (action === 'paid' ? 'payouts.bankReference' : 'payouts.reason') | translate }}
+      @if (action === 'paid') {
+        <input pInputText [(ngModel)]="actionText" maxlength="100" />
+      } @else {
+        <textarea pTextarea [(ngModel)]="actionText" rows="3" maxlength="500"></textarea>
+      }
+    </label>
+    <p class="muted">
+      {{ (action === 'paid' ? 'payouts.paidHint' : 'payouts.releaseHint') | translate }}
+    </p>
+  </div>
+  <ng-template #footer>
+    <p-button
+      [label]="'common.cancel' | translate"
+      severity="secondary"
+      [text]="true"
+      (onClick)="actionOpen = false"
+    />
+    <p-button
+      [label]="'common.confirm' | translate"
+      [disabled]="!actionText.trim() || busy()"
+      [loading]="busy()"
+      (onClick)="submitAction()"
+    />
+  </ng-template>
+</p-dialog>

@@ -1,0 +1,288 @@
+<div class="page-header">
+  <h1>{{ 'nav.promoCodes' | translate }}</h1>
+  @if (canEdit) {
+    <p-button icon="pi pi-plus" [label]="'promos.new' | translate" (onClick)="create()" />
+  }
+</div>
+
+<div class="toolbar">
+  <input
+    pInputText
+    [(ngModel)]="search"
+    (keyup.enter)="filter()"
+    [placeholder]="'promos.searchPlaceholder' | translate"
+    class="search"
+  />
+  <p-button
+    icon="pi pi-search"
+    [text]="true"
+    (onClick)="filter()"
+    [ariaLabel]="'common.search' | translate"
+  />
+  <p-select
+    [options]="activeOptions"
+    optionValue="value"
+    [(ngModel)]="isActive"
+    (onChange)="filter()"
+    [showClear]="true"
+    [placeholder]="'common.status' | translate"
+  >
+    <ng-template #selectedItem let-option>{{ option.label | translate }}</ng-template>
+    <ng-template #item let-option>{{ option.label | translate }}</ng-template>
+  </p-select>
+</div>
+
+<p-table
+  [value]="promos()"
+  [lazy]="true"
+  (onLazyLoad)="load($event)"
+  [loading]="loading()"
+  [paginator]="true"
+  [rows]="rows"
+  [first]="first"
+  [totalRecords]="total()"
+  [rowsPerPageOptions]="[25, 50, 100]"
+>
+  <ng-template #header>
+    <tr>
+      <th>{{ 'promos.code' | translate }}</th>
+      <th>{{ 'promos.discount' | translate }}</th>
+      <th>{{ 'promos.validity' | translate }}</th>
+      <th>{{ 'promos.appliesTo' | translate }}</th>
+      <th>{{ 'promos.used' | translate }}</th>
+      <th>{{ 'promos.totalDiscount' | translate }}</th>
+      <th>{{ 'common.status' | translate }}</th>
+      <th></th>
+    </tr>
+  </ng-template>
+  <ng-template #body let-promo>
+    <tr>
+      <td>
+        <strong>{{ promo.code }}</strong>
+        <div class="muted">{{ promo.description }}</div>
+      </td>
+      <td>
+        {{ discountLabel(promo) }}
+        @if (promo.maxDiscount) {
+          <div class="muted">{{ 'promos.upTo' | translate: { amount: promo.maxDiscount } }}</div>
+        }
+        @if (promo.minOrderAmount) {
+          <div class="muted">
+            {{ 'promos.minOrder' | translate: { amount: promo.minOrderAmount } }}
+          </div>
+        }
+      </td>
+      <td>
+        {{ promo.validFrom | date: 'd MMM y' : timeZone }} –
+        {{ promo.validTo | date: 'd MMM y, HH:mm' : timeZone }}
+      </td>
+      <td>
+        {{ tripTypeKey(promo.tripType) | translate }}
+        @if (promo.routeId) {
+          <div class="muted">{{ routeName(promo.routeId) }}</div>
+        }
+      </td>
+      <td>
+        {{ promo.usedCount }}
+        @if (promo.usageLimit) {
+          / {{ promo.usageLimit }}
+        }
+        <div class="muted">{{ 'promos.perUser' | translate: { count: promo.perUserLimit } }}</div>
+      </td>
+      <td>LKR {{ promo.totalDiscount | number: '1.0-0' }}</td>
+      <td>
+        <p-tag
+          [value]="(promo.isActive ? 'common.active' : 'common.inactive') | translate"
+          [severity]="promo.isActive ? 'success' : 'secondary'"
+        />
+      </td>
+      <td class="actions">
+        <p-button
+          icon="pi pi-list"
+          [text]="true"
+          (onClick)="showRedemptions(promo)"
+          [ariaLabel]="'promos.redemptions' | translate"
+        />
+        @if (canEdit) {
+          <p-button
+            icon="pi pi-pencil"
+            [text]="true"
+            (onClick)="edit(promo)"
+            [ariaLabel]="'common.edit' | translate"
+          />
+          <p-button
+            [icon]="promo.isActive ? 'pi pi-pause' : 'pi pi-play'"
+            [text]="true"
+            (onClick)="toggle(promo)"
+            [ariaLabel]="(promo.isActive ? 'common.deactivate' : 'common.activate') | translate"
+          />
+        }
+      </td>
+    </tr>
+  </ng-template>
+  <ng-template #emptymessage>
+    <tr>
+      <td colspan="8" class="muted">{{ 'common.nothingFound' | translate }}</td>
+    </tr>
+  </ng-template>
+</p-table>
+
+<p-dialog
+  [header]="(editing ? 'promos.edit' : 'promos.new') | translate"
+  [(visible)]="editOpen"
+  [modal]="true"
+  [style]="{ width: '46rem' }"
+>
+  <div class="grid-form">
+    <label>
+      {{ 'promos.code' | translate }}
+      <input pInputText [(ngModel)]="form.code" [disabled]="!!editing" maxlength="30" />
+    </label>
+    <label>
+      {{ 'promos.discountType' | translate }}
+      <p-select
+        [options]="discountOptions"
+        optionValue="value"
+        [(ngModel)]="form.discountType"
+        [disabled]="!!editing"
+      >
+        <ng-template #selectedItem let-option>{{ option.label | translate }}</ng-template>
+        <ng-template #item let-option>{{ option.label | translate }}</ng-template>
+      </p-select>
+    </label>
+    <label class="wide">
+      {{ 'promos.description' | translate }}
+      <input pInputText [(ngModel)]="form.description" maxlength="200" />
+    </label>
+    <label>
+      {{ (form.discountType === Percent ? 'promos.percent' : 'promos.amount') | translate }}
+      <p-inputnumber
+        [(ngModel)]="form.value"
+        [min]="0"
+        [max]="form.discountType === Percent ? 100 : 1000000"
+        [disabled]="!!editing"
+      />
+    </label>
+    <label>
+      {{ 'promos.maxDiscount' | translate }}
+      <p-inputnumber [(ngModel)]="form.maxDiscount" [min]="0" />
+    </label>
+    <label>
+      {{ 'promos.minOrderAmount' | translate }}
+      <p-inputnumber [(ngModel)]="form.minOrderAmount" [min]="0" [disabled]="!!editing" />
+    </label>
+    <label>
+      {{ 'promos.validFrom' | translate }}
+      <p-datepicker
+        [(ngModel)]="form.validFrom"
+        [showTime]="true"
+        hourFormat="24"
+        dateFormat="yy-mm-dd"
+        [disabled]="!!editing"
+        appendTo="body"
+      />
+    </label>
+    <label>
+      {{ 'promos.validTo' | translate }}
+      <p-datepicker
+        [(ngModel)]="form.validTo"
+        [showTime]="true"
+        hourFormat="24"
+        dateFormat="yy-mm-dd"
+        appendTo="body"
+      />
+    </label>
+    <label>
+      {{ 'promos.usageLimit' | translate }}
+      <p-inputnumber
+        [(ngModel)]="form.usageLimit"
+        [min]="1"
+        [placeholder]="'promos.unlimited' | translate"
+      />
+    </label>
+    <label>
+      {{ 'promos.perUserLimit' | translate }}
+      <p-inputnumber [(ngModel)]="form.perUserLimit" [min]="1" [max]="100" />
+    </label>
+    <label>
+      {{ 'promos.tripType' | translate }}
+      <p-select
+        [options]="tripTypeOptions"
+        optionValue="value"
+        [(ngModel)]="form.tripType"
+        [showClear]="true"
+        [disabled]="!!editing"
+        [placeholder]="'common.allTripTypes' | translate"
+        appendTo="body"
+      >
+        <ng-template #selectedItem let-option>{{ option.label | translate }}</ng-template>
+        <ng-template #item let-option>{{ option.label | translate }}</ng-template>
+      </p-select>
+    </label>
+    <label>
+      {{ 'common.route' | translate }}
+      <p-select
+        [options]="lookups.routes()"
+        optionLabel="name"
+        optionValue="id"
+        [(ngModel)]="form.routeId"
+        [showClear]="true"
+        [filter]="true"
+        [disabled]="!!editing"
+        [placeholder]="'common.allRoutes' | translate"
+        appendTo="body"
+      />
+    </label>
+  </div>
+  @if (editing) {
+    <p class="muted">{{ 'promos.editHint' | translate }}</p>
+  }
+  <ng-template #footer>
+    <p-button
+      [label]="'common.cancel' | translate"
+      severity="secondary"
+      [text]="true"
+      (onClick)="editOpen = false"
+    />
+    <p-button
+      [label]="'common.save' | translate"
+      [disabled]="!formValid || saving()"
+      [loading]="saving()"
+      (onClick)="save()"
+    />
+  </ng-template>
+</p-dialog>
+
+<p-dialog
+  [header]="('promos.redemptions' | translate) + (redemptionsOf ? ' · ' + redemptionsOf.code : '')"
+  [(visible)]="redemptionsOpen"
+  [modal]="true"
+  [style]="{ width: '42rem' }"
+>
+  @if (redemptions(); as list) {
+    <p-table [value]="list" size="small" [scrollable]="true" scrollHeight="24rem">
+      <ng-template #header>
+        <tr>
+          <th>{{ 'promos.redeemedAt' | translate }}</th>
+          <th>{{ 'bookings.reference' | translate }}</th>
+          <th>{{ 'promos.discount' | translate }}</th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-row>
+        <tr>
+          <td>{{ row.redeemedAt | date: 'd MMM y, HH:mm' : timeZone }}</td>
+          <td>{{ row.bookingReference ?? row.bookingId }}</td>
+          <td>LKR {{ row.discountAmount | number: '1.2-2' }}</td>
+        </tr>
+      </ng-template>
+      <ng-template #emptymessage>
+        <tr>
+          <td colspan="3" class="muted">{{ 'promos.noRedemptions' | translate }}</td>
+        </tr>
+      </ng-template>
+    </p-table>
+    <p class="muted">{{ 'promos.latest200' | translate }}</p>
+  } @else {
+    <p class="muted">{{ 'common.loading' | translate }}</p>
+  }
+</p-dialog>

@@ -163,3 +163,23 @@ h2 {
   grid-template-columns: 1fr;
   max-width: 40rem;
 }
+
+.report-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(24rem, 1fr));
+  gap: 1rem;
+}
+
+.panel h3 {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+}
+
+.dialog-actions {
+  margin-top: 1rem;
+  justify-content: flex-end;
+}
+
+.sales-stats {
+  margin-bottom: 1rem;
+}
