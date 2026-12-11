@@ -1,0 +1,9 @@
+node_modules
+dist
+.angular
+.git
+.vscode
+coverage
+tmp
+out-tsc
+projects/payani-admin/src/environments/primeui-license.ts

@@ -33,6 +33,12 @@ const apps = [
       'errors',
       'enums',
       'notifications',
+      'reports',
+      'payouts',
+      'promos',
+      'campaigns',
+      'payments',
+      'bookings',
     ],
   },
   {

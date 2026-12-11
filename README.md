@@ -86,18 +86,41 @@ npm start
 
 ## Commands
 
-| Command                 | What it does                                                                                                                 |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `npm start`             | Dev server on port 4300 (gateway `http://localhost:5100`)                                                                    |
-| `npm test`              | Unit tests (Vitest)                                                                                                          |
-| `npm run build`         | Production build into `dist/payani-admin` (gateway `https://api.payani.lk`)                                                  |
-| `npm run lint:format`   | Prettier check                                                                                                               |
-| `npm run i18n:check`    | Every translation key in the code exists in en, ta and si                                                                    |
-| `npm run i18n:generate` | Rewrites `public/i18n/*.json` from `scripts/i18n-source.py` (edit translations there)                                        |
-| `npm run api:download`  | Saves the OpenAPI documents of the running Identity, Fleet, Trip, Booking, Payment and Notification services into `openapi/` |
-| `npm run api:generate`  | Regenerates the typed clients in `projects/shared/api/` with NSwag                                                           |
+| Command                 | What it does                                                                                                                            |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm start`             | Dev server on port 4300 (gateway `http://localhost:5100`)                                                                               |
+| `npm test`              | Unit tests (Vitest)                                                                                                                     |
+| `npm run build`         | Production build into `dist/payani-admin` (gateway `https://api.payani.lk`)                                                             |
+| `npm run lint:format`   | Prettier check                                                                                                                          |
+| `npm run i18n:check`    | Every translation key in the code exists in en, ta and si                                                                               |
+| `npm run i18n:generate` | Rewrites `public/i18n/*.json` from `scripts/i18n-source.py` (edit translations there)                                                   |
+| `npm run api:download`  | Saves the OpenAPI documents of the running Identity, Fleet, Trip, Booking, Payment, Notification and Reporting services into `openapi/` |
+| `npm run api:generate`  | Regenerates the typed clients in `projects/shared/api/` with NSwag                                                                      |
 
 After a backend API change: start the services, then `npm run api:download && npm run api:generate`.
+
+## Docker images (production)
+
+Both apps have a Dockerfile in `docker/`. The public addresses are baked into the build with build arguments
+(`scripts/set-environment.mjs` writes them into the production environment files), so one repository builds for
+any domain:
+
+```bash
+# Customer website: Angular SSR on Node, port 4000
+docker build -f docker/web.Dockerfile -t payani/web \
+  --build-arg PUBLIC_API_URL=https://api.payani.lk --build-arg SITE_URL=https://payani.lk .
+docker run -p 4000:4000 -e API_INTERNAL_URL=http://gateway:8080 \
+  -e NG_ALLOWED_HOSTS=payani.lk,www.payani.lk -e NG_TRUST_PROXY_HEADERS=x-forwarded-proto,x-forwarded-host payani/web
+
+# Admin panel: static files served by Caddy, port 80; the PrimeUI key is a build secret
+PRIMEUI_LICENSE_KEY=... docker build -f docker/admin.Dockerfile -t payani/admin \
+  --build-arg PUBLIC_API_URL=https://api.payani.lk --build-arg SITE_URL=https://payani.lk \
+  --secret id=primeui,env=PRIMEUI_LICENSE_KEY .
+```
+
+`NG_ALLOWED_HOSTS` must list the site's host names: Angular SSR refuses other hosts. In production both images
+are built and run by the compose file in PayaniBacend (`infra/deploy/docker-compose.prod.yml`); the full server
+setup is in PayaniBacend's `docs/deployment.md`.
 
 ## Layout
 

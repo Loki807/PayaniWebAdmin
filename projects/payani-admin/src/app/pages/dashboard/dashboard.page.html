@@ -5,6 +5,8 @@
   }}</span>
 </div>
 
+<pa-sales-overview />
+
 @if (canReview) {
   <h2>{{ 'dashboard.reviewQueue' | translate }}</h2>
   <div class="stats">
@@ -19,11 +21,6 @@
       <ng-container *ngTemplateOutlet="tile; context: { $implicit: stat }" />
     }
   </div>
-} @else if (canPrice) {
-  <p-card>
-    <p>{{ 'dashboard.financeIntro' | translate }}</p>
-    <a routerLink="/pricing">{{ 'nav.pricing' | translate }}</a>
-  </p-card>
 }
 
 <ng-template #tile let-stat>

@@ -756,6 +756,563 @@ export class PaymentApi {
     }
 
     /**
+     * Weekly payouts, newest week first
+     * @param status (optional) 
+     * @param periodStart (optional) 
+     * @param ownerId (optional) 
+     * @param page (optional) 
+     * @param pageSize (optional) 
+     * @return OK
+     */
+    getAdminPayouts(status?: PayoutStatus | undefined, periodStart?: string | undefined, ownerId?: string | undefined, page?: number | undefined, pageSize?: number | undefined): Observable<PagedResultOfPayoutListItem> {
+        let url_ = this.baseUrl + "/api/payment/admin/payouts?";
+        if (status === null)
+            throw new globalThis.Error("The parameter 'status' cannot be null.");
+        else if (status !== undefined)
+            url_ += "status=" + encodeURIComponent("" + status) + "&";
+        if (periodStart === null)
+            throw new globalThis.Error("The parameter 'periodStart' cannot be null.");
+        else if (periodStart !== undefined)
+            url_ += "periodStart=" + encodeURIComponent("" + periodStart) + "&";
+        if (ownerId === null)
+            throw new globalThis.Error("The parameter 'ownerId' cannot be null.");
+        else if (ownerId !== undefined)
+            url_ += "ownerId=" + encodeURIComponent("" + ownerId) + "&";
+        if (page === null)
+            throw new globalThis.Error("The parameter 'page' cannot be null.");
+        else if (page !== undefined)
+            url_ += "page=" + encodeURIComponent("" + page) + "&";
+        if (pageSize === null)
+            throw new globalThis.Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "pageSize=" + encodeURIComponent("" + pageSize) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGetAdminPayouts(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGetAdminPayouts(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PagedResultOfPayoutListItem>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PagedResultOfPayoutListItem>;
+        }));
+    }
+
+    protected processGetAdminPayouts(response: HttpResponseBase): Observable<PagedResultOfPayoutListItem> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as PagedResultOfPayoutListItem;
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * Make draft payouts for a finished week (Monday to Sunday; default last week). The job does this every Monday at 03:00.
+     * @return OK
+     */
+    postAdminPayoutsGenerate(body: GeneratePayoutsRequest): Observable<PayoutRunResponse> {
+        let url_ = this.baseUrl + "/api/payment/admin/payouts/generate";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPostAdminPayoutsGenerate(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPostAdminPayoutsGenerate(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PayoutRunResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PayoutRunResponse>;
+        }));
+    }
+
+    protected processPostAdminPayoutsGenerate(response: HttpResponseBase): Observable<PayoutRunResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as PayoutRunResponse;
+            return _observableOf(result200);
+            }));
+        } else if (status === 422) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result422: any = null;
+            result422 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as ProblemDetails;
+            return throwException("Unprocessable Content", status, _responseText, _headers, result422);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * Weekly settlement report (CSV) with each owner's bank account, for the bank transfer
+     * @return OK
+     */
+    getAdminPayoutsReport(weekStart: string): Observable<FileResponse> {
+        let url_ = this.baseUrl + "/api/payment/admin/payouts/report?";
+        if (weekStart === undefined || weekStart === null)
+            throw new globalThis.Error("The parameter 'weekStart' must be defined and cannot be null.");
+        else
+            url_ += "weekStart=" + encodeURIComponent("" + weekStart) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "text/csv"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGetAdminPayoutsReport(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGetAdminPayoutsReport(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<FileResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<FileResponse>;
+        }));
+    }
+
+    protected processGetAdminPayoutsReport(response: HttpResponseBase): Observable<FileResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200 || status === 206) {
+            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
+            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
+            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
+            if (fileName) {
+                fileName = decodeURIComponent(fileName);
+            } else {
+                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
+                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
+            }
+            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        } else if (status === 422) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result422: any = null;
+            result422 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as ProblemDetails;
+            return throwException("Unprocessable Content", status, _responseText, _headers, result422);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * A payout with its payee and ledger lines
+     * @return OK
+     */
+    getAdminPayoutsByPayoutId(payoutId: string): Observable<PayoutDetail> {
+        let url_ = this.baseUrl + "/api/payment/admin/payouts/{payoutId}";
+        if (payoutId === undefined || payoutId === null)
+            throw new globalThis.Error("The parameter 'payoutId' must be defined.");
+        url_ = url_.replace("{payoutId}", encodeURIComponent("" + payoutId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGetAdminPayoutsByPayoutId(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGetAdminPayoutsByPayoutId(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PayoutDetail>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PayoutDetail>;
+        }));
+    }
+
+    protected processGetAdminPayoutsByPayoutId(response: HttpResponseBase): Observable<PayoutDetail> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as PayoutDetail;
+            return _observableOf(result200);
+            }));
+        } else if (status === 404) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result404: any = null;
+            result404 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as ProblemDetails;
+            return throwException("Not Found", status, _responseText, _headers, result404);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * Approve a draft payout (the owner needs a bank account)
+     * @return OK
+     */
+    postAdminPayoutsByPayoutIdApprove(payoutId: string): Observable<PayoutDetail> {
+        let url_ = this.baseUrl + "/api/payment/admin/payouts/{payoutId}/approve";
+        if (payoutId === undefined || payoutId === null)
+            throw new globalThis.Error("The parameter 'payoutId' must be defined.");
+        url_ = url_.replace("{payoutId}", encodeURIComponent("" + payoutId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPostAdminPayoutsByPayoutIdApprove(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPostAdminPayoutsByPayoutIdApprove(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PayoutDetail>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PayoutDetail>;
+        }));
+    }
+
+    protected processPostAdminPayoutsByPayoutIdApprove(response: HttpResponseBase): Observable<PayoutDetail> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as PayoutDetail;
+            return _observableOf(result200);
+            }));
+        } else if (status === 404) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result404: any = null;
+            result404 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as ProblemDetails;
+            return throwException("Not Found", status, _responseText, _headers, result404);
+            }));
+        } else if (status === 422) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result422: any = null;
+            result422 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as ProblemDetails;
+            return throwException("Unprocessable Content", status, _responseText, _headers, result422);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * Record the bank transfer of an approved payout; the owner gets an SMS
+     * @return OK
+     */
+    postAdminPayoutsByPayoutIdPaid(payoutId: string, body: MarkPayoutPaidRequest): Observable<PayoutDetail> {
+        let url_ = this.baseUrl + "/api/payment/admin/payouts/{payoutId}/paid";
+        if (payoutId === undefined || payoutId === null)
+            throw new globalThis.Error("The parameter 'payoutId' must be defined.");
+        url_ = url_.replace("{payoutId}", encodeURIComponent("" + payoutId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPostAdminPayoutsByPayoutIdPaid(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPostAdminPayoutsByPayoutIdPaid(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PayoutDetail>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PayoutDetail>;
+        }));
+    }
+
+    protected processPostAdminPayoutsByPayoutIdPaid(response: HttpResponseBase): Observable<PayoutDetail> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as PayoutDetail;
+            return _observableOf(result200);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            result400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as HttpValidationProblemDetails;
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            }));
+        } else if (status === 404) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result404: any = null;
+            result404 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as ProblemDetails;
+            return throwException("Not Found", status, _responseText, _headers, result404);
+            }));
+        } else if (status === 422) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result422: any = null;
+            result422 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as ProblemDetails;
+            return throwException("Unprocessable Content", status, _responseText, _headers, result422);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * The bank returned an approved payout; its lines go back into the next week
+     * @return OK
+     */
+    postAdminPayoutsByPayoutIdFailed(payoutId: string, body: PayoutActionRequest): Observable<PayoutDetail> {
+        let url_ = this.baseUrl + "/api/payment/admin/payouts/{payoutId}/failed";
+        if (payoutId === undefined || payoutId === null)
+            throw new globalThis.Error("The parameter 'payoutId' must be defined.");
+        url_ = url_.replace("{payoutId}", encodeURIComponent("" + payoutId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPostAdminPayoutsByPayoutIdFailed(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPostAdminPayoutsByPayoutIdFailed(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PayoutDetail>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PayoutDetail>;
+        }));
+    }
+
+    protected processPostAdminPayoutsByPayoutIdFailed(response: HttpResponseBase): Observable<PayoutDetail> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as PayoutDetail;
+            return _observableOf(result200);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            result400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as HttpValidationProblemDetails;
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            }));
+        } else if (status === 404) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result404: any = null;
+            result404 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as ProblemDetails;
+            return throwException("Not Found", status, _responseText, _headers, result404);
+            }));
+        } else if (status === 422) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result422: any = null;
+            result422 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as ProblemDetails;
+            return throwException("Unprocessable Content", status, _responseText, _headers, result422);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * Cancel a draft or approved payout; its lines go back into the next week
+     * @return OK
+     */
+    postAdminPayoutsByPayoutIdCancel(payoutId: string, body: PayoutActionRequest): Observable<PayoutDetail> {
+        let url_ = this.baseUrl + "/api/payment/admin/payouts/{payoutId}/cancel";
+        if (payoutId === undefined || payoutId === null)
+            throw new globalThis.Error("The parameter 'payoutId' must be defined.");
+        url_ = url_.replace("{payoutId}", encodeURIComponent("" + payoutId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPostAdminPayoutsByPayoutIdCancel(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPostAdminPayoutsByPayoutIdCancel(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PayoutDetail>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PayoutDetail>;
+        }));
+    }
+
+    protected processPostAdminPayoutsByPayoutIdCancel(response: HttpResponseBase): Observable<PayoutDetail> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as PayoutDetail;
+            return _observableOf(result200);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            result400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as HttpValidationProblemDetails;
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            }));
+        } else if (status === 404) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result404: any = null;
+            result404 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as ProblemDetails;
+            return throwException("Not Found", status, _responseText, _headers, result404);
+            }));
+        } else if (status === 422) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result422: any = null;
+            result422 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as ProblemDetails;
+            return throwException("Unprocessable Content", status, _responseText, _headers, result422);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
      * Start paying a booking with PayHere: post the returned fields as a form to actionUrl
      * @return OK
      */
@@ -941,6 +1498,192 @@ export class PaymentApi {
     }
 
     /**
+     * My earnings between two dates (Sri Lanka time, inclusive) and what is not paid out yet
+     * @return OK
+     */
+    getOwnerEarnings(from: string, to: string): Observable<EarningsSummary> {
+        let url_ = this.baseUrl + "/api/payment/owner/earnings?";
+        if (from === undefined || from === null)
+            throw new globalThis.Error("The parameter 'from' must be defined and cannot be null.");
+        else
+            url_ += "from=" + encodeURIComponent("" + from) + "&";
+        if (to === undefined || to === null)
+            throw new globalThis.Error("The parameter 'to' must be defined and cannot be null.");
+        else
+            url_ += "to=" + encodeURIComponent("" + to) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGetOwnerEarnings(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGetOwnerEarnings(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<EarningsSummary>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<EarningsSummary>;
+        }));
+    }
+
+    protected processGetOwnerEarnings(response: HttpResponseBase): Observable<EarningsSummary> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as EarningsSummary;
+            return _observableOf(result200);
+            }));
+        } else if (status === 422) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result422: any = null;
+            result422 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as ProblemDetails;
+            return throwException("Unprocessable Content", status, _responseText, _headers, result422);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * My weekly payouts, newest first
+     * @param page (optional) 
+     * @param pageSize (optional) 
+     * @return OK
+     */
+    getOwnerPayouts(page?: number | undefined, pageSize?: number | undefined): Observable<PagedResultOfPayoutListItem> {
+        let url_ = this.baseUrl + "/api/payment/owner/payouts?";
+        if (page === null)
+            throw new globalThis.Error("The parameter 'page' cannot be null.");
+        else if (page !== undefined)
+            url_ += "page=" + encodeURIComponent("" + page) + "&";
+        if (pageSize === null)
+            throw new globalThis.Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "pageSize=" + encodeURIComponent("" + pageSize) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGetOwnerPayouts(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGetOwnerPayouts(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PagedResultOfPayoutListItem>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PagedResultOfPayoutListItem>;
+        }));
+    }
+
+    protected processGetOwnerPayouts(response: HttpResponseBase): Observable<PagedResultOfPayoutListItem> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as PagedResultOfPayoutListItem;
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * One of my payouts with its lines
+     * @return OK
+     */
+    getOwnerPayoutsByPayoutId(payoutId: string): Observable<PayoutDetail> {
+        let url_ = this.baseUrl + "/api/payment/owner/payouts/{payoutId}";
+        if (payoutId === undefined || payoutId === null)
+            throw new globalThis.Error("The parameter 'payoutId' must be defined.");
+        url_ = url_.replace("{payoutId}", encodeURIComponent("" + payoutId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGetOwnerPayoutsByPayoutId(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGetOwnerPayoutsByPayoutId(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PayoutDetail>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PayoutDetail>;
+        }));
+    }
+
+    protected processGetOwnerPayoutsByPayoutId(response: HttpResponseBase): Observable<PayoutDetail> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as PayoutDetail;
+            return _observableOf(result200);
+            }));
+        } else if (status === 404) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result404: any = null;
+            result404 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as ProblemDetails;
+            return throwException("Not Found", status, _responseText, _headers, result404);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
      * PayHere notify_url (application/x-www-form-urlencoded, signed with md5sig)
      * @return OK
      */
@@ -1029,8 +1772,26 @@ export interface CreateCommissionRateRequest {
     notes?: string | undefined;
 }
 
+export interface EarningsSummary {
+    from: string;
+    to: string;
+    bookings: number;
+    fares: number;
+    commission: number;
+    refunds: number;
+    cashCollected: number;
+    paidOut: number;
+    earned: number;
+    openBalance: number;
+    currency: string;
+}
+
 export interface EndCommissionRateRequest {
     lastDay: string;
+}
+
+export interface GeneratePayoutsRequest {
+    weekStart?: string | undefined;
 }
 
 export interface HttpValidationProblemDetails {
@@ -1069,6 +1830,10 @@ export enum LedgerEntryType {
     CashCollected = 4,
     Payout = 5,
     Adjustment = 6,
+}
+
+export interface MarkPayoutPaidRequest {
+    bankReference: string;
 }
 
 export interface NotificationItem {
@@ -1114,6 +1879,16 @@ export interface PagedResultOfPaymentListItem {
     readonly hasPreviousPage: boolean;
 }
 
+export interface PagedResultOfPayoutListItem {
+    items: PayoutListItem[];
+    page: number;
+    pageSize: number;
+    totalCount: number;
+    readonly totalPages: number;
+    readonly hasNextPage: boolean;
+    readonly hasPreviousPage: boolean;
+}
+
 export interface PagedResultOfRefundListItem {
     items: RefundListItem[];
     page: number;
@@ -1128,6 +1903,15 @@ export enum PayHereMode {
     Simulator = 0,
     Sandbox = 1,
     Live = 2,
+}
+
+export interface PayeeResponse {
+    businessName: string;
+    phoneNumber: string;
+    bankName?: string | undefined;
+    branchName?: string | undefined;
+    accountName?: string | undefined;
+    accountNumber?: string | undefined;
 }
 
 export interface PaymentAdminSummary {
@@ -1190,6 +1974,53 @@ export enum PaymentStatus {
     Refunded = 7,
 }
 
+export interface PayoutActionRequest {
+    notes: string;
+}
+
+export interface PayoutDetail {
+    payout: PayoutListItem;
+    payee?: PayeeResponse;
+    approvedAt?: string | undefined;
+    notes?: string | undefined;
+    entries: LedgerEntryResponse[];
+}
+
+export interface PayoutListItem {
+    id: string;
+    ownerId: string;
+    ownerName?: string | undefined;
+    hasBankAccount: boolean;
+    periodStart: string;
+    periodEnd: string;
+    fares: number;
+    commission: number;
+    refunds: number;
+    cashCollected: number;
+    netAmount: number;
+    currency: string;
+    status: PayoutStatus;
+    paidAt?: string | undefined;
+    bankReference?: string | undefined;
+}
+
+export interface PayoutRunResponse {
+    periodStart: string;
+    periodEnd: string;
+    created: number;
+    alreadyMade: number;
+    carriedOver: number;
+    totalNet: number;
+}
+
+export enum PayoutStatus {
+    Draft = 1,
+    Approved = 2,
+    Paid = 3,
+    Failed = 4,
+    Cancelled = 5,
+}
+
 export interface ProblemDetails {
     type?: string | undefined;
     title?: string | undefined;
@@ -1238,6 +2069,13 @@ export interface UpdatePaymentSettingsRequest {
     cashEnabled: boolean;
     payHereEnabled: boolean;
     cashLimitPerBooking: number;
+}
+
+export interface FileResponse {
+    data: Blob;
+    status: number;
+    fileName?: string;
+    headers?: { [name: string]: any };
 }
 
 export class ApiException extends Error {

@@ -1,0 +1,168 @@
+<div class="page-header">
+  <h2>{{ 'reports.title' | translate }}</h2>
+  <div class="actions">
+    <p-datepicker
+      [(ngModel)]="dates"
+      selectionMode="range"
+      [readonlyInput]="true"
+      dateFormat="yy-mm-dd"
+      [showIcon]="true"
+      (onSelect)="dates[1] && load()"
+      [placeholder]="'payments.dates' | translate"
+    />
+    @if (canExport) {
+      <p-button
+        icon="pi pi-download"
+        [label]="'reports.exportCsv' | translate"
+        severity="secondary"
+        [loading]="exporting()"
+        (onClick)="exportCsv()"
+      />
+    }
+    @if (canRebuild) {
+      <p-button
+        icon="pi pi-refresh"
+        [label]="'reports.rebuild' | translate"
+        severity="secondary"
+        [text]="true"
+        [loading]="rebuilding()"
+        (onClick)="rebuild()"
+      />
+    }
+  </div>
+</div>
+
+@if (report(); as data) {
+  <div class="stats sales-stats">
+    @for (kpi of kpis(); track kpi.label) {
+      <div class="stat">
+        <span class="value">
+          @if (kpi.money) {
+            {{ kpi.value | number: '1.0-0' }}
+          } @else {
+            {{ kpi.value }}
+          }
+        </span>
+        <span class="label">
+          {{ kpi.label | translate }}
+          @if (kpi.money) {
+            ({{ data.currency }})
+          }
+        </span>
+        @if (kpi.change !== null) {
+          <small
+            [class.warn-text]="kpi.inverse ? kpi.change > 0 : kpi.change < 0"
+            [attr.title]="'reports.vsPrevious' | translate"
+          >
+            <i [class]="kpi.change >= 0 ? 'pi pi-arrow-up' : 'pi pi-arrow-down'"></i>
+            {{ kpi.change > 0 ? '+' : '' }}{{ kpi.change }}% {{ 'reports.vsPrevious' | translate }}
+          </small>
+        } @else {
+          <small class="muted">{{ 'reports.noPrevious' | translate }}</small>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="panel">
+    <h3>{{ 'reports.dailySales' | translate: { currency: data.currency } }}</h3>
+    @if (data.daily.length > 0) {
+      <pa-sales-chart
+        [points]="data.daily"
+        [currency]="data.currency"
+        [ariaLabel]="'reports.dailySales' | translate: { currency: data.currency }"
+      />
+    } @else {
+      <p class="muted">{{ 'reports.noSales' | translate }}</p>
+    }
+  </div>
+
+  <div class="report-grid">
+    <div class="panel">
+      <h3>{{ 'reports.byTripType' | translate }}</h3>
+      <p-table [value]="data.byTripType" size="small">
+        <ng-template #header>
+          <tr>
+            <th>{{ 'reports.tripType' | translate }}</th>
+            <th>{{ 'reports.bookings' | translate }}</th>
+            <th>{{ 'reports.seats' | translate }}</th>
+            <th>{{ 'reports.sales' | translate }}</th>
+            <th>{{ 'reports.platformRevenue' | translate }}</th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-row>
+          <tr>
+            <td>{{ tripTypeKey(row.tripType) | translate }}</td>
+            <td>{{ row.bookings }}</td>
+            <td>{{ row.seats }}</td>
+            <td>{{ row.sales | number: '1.0-0' }}</td>
+            <td>{{ row.platformRevenue | number: '1.0-0' }}</td>
+          </tr>
+        </ng-template>
+        <ng-template #emptymessage>
+          <tr>
+            <td colspan="5" class="muted">{{ 'reports.noSales' | translate }}</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+
+    <div class="panel">
+      <h3>{{ 'reports.topRoutes' | translate }}</h3>
+      <p-table [value]="data.topRoutes" size="small">
+        <ng-template #header>
+          <tr>
+            <th>{{ 'common.route' | translate }}</th>
+            <th>{{ 'reports.bookings' | translate }}</th>
+            <th>{{ 'reports.seats' | translate }}</th>
+            <th>{{ 'reports.sales' | translate }}</th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-row>
+          <tr>
+            <td>{{ row.name }}</td>
+            <td>{{ row.bookings }}</td>
+            <td>{{ row.seats }}</td>
+            <td>{{ row.sales | number: '1.0-0' }}</td>
+          </tr>
+        </ng-template>
+        <ng-template #emptymessage>
+          <tr>
+            <td colspan="4" class="muted">{{ 'reports.noSales' | translate }}</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+
+    <div class="panel">
+      <h3>{{ 'reports.topOperators' | translate }}</h3>
+      <p-table [value]="data.topOperators" size="small">
+        <ng-template #header>
+          <tr>
+            <th>{{ 'common.operator' | translate }}</th>
+            <th>{{ 'reports.bookings' | translate }}</th>
+            <th>{{ 'reports.cancellations' | translate }}</th>
+            <th>{{ 'reports.fares' | translate }}</th>
+            <th>{{ 'reports.commission' | translate }}</th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-row>
+          <tr>
+            <td>{{ row.name ?? row.ownerId }}</td>
+            <td>{{ row.bookings }}</td>
+            <td>{{ row.cancellations }}</td>
+            <td>{{ row.fares | number: '1.0-0' }}</td>
+            <td>{{ row.commission | number: '1.0-0' }}</td>
+          </tr>
+        </ng-template>
+        <ng-template #emptymessage>
+          <tr>
+            <td colspan="5" class="muted">{{ 'reports.noSales' | translate }}</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  </div>
+} @else if (loading()) {
+  <p class="muted">{{ 'common.loading' | translate }}</p>
+}

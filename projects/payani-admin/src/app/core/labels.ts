@@ -1,6 +1,12 @@
 import { BookingStatus, PaymentMethod, PaymentState } from '@payani/shared/api/booking-api';
 import { ReviewStatus, DocumentStatus, DocumentType } from '@payani/shared/api/fleet-api';
-import { LedgerEntryType, PaymentStatus, RefundStatus } from '@payani/shared/api/payment-api';
+import { CampaignAudience, CampaignStatus } from '@payani/shared/api/notification-api';
+import {
+  LedgerEntryType,
+  PaymentStatus,
+  PayoutStatus,
+  RefundStatus,
+} from '@payani/shared/api/payment-api';
 import {
   TripStatus,
   TripType,
@@ -143,6 +149,37 @@ export const refundStatusSeverity = (status: RefundStatus): Severity =>
   )[status] ?? 'secondary';
 
 export const ledgerTypeKey = (type: LedgerEntryType) => `enums.ledgerType.${LedgerEntryType[type]}`;
+
+export const payoutStatusKey = (status: PayoutStatus) =>
+  `enums.payoutStatus.${PayoutStatus[status]}`;
+
+export const payoutStatusSeverity = (status: PayoutStatus): Severity =>
+  (
+    ({
+      [PayoutStatus.Draft]: 'secondary',
+      [PayoutStatus.Approved]: 'info',
+      [PayoutStatus.Paid]: 'success',
+      [PayoutStatus.Failed]: 'danger',
+      [PayoutStatus.Cancelled]: 'secondary',
+    }) as const
+  )[status] ?? 'secondary';
+
+export const campaignStatusKey = (status: CampaignStatus) =>
+  `enums.campaignStatus.${CampaignStatus[status]}`;
+
+export const campaignStatusSeverity = (status: CampaignStatus): Severity =>
+  (
+    ({
+      [CampaignStatus.Draft]: 'secondary',
+      [CampaignStatus.Scheduled]: 'info',
+      [CampaignStatus.Sending]: 'warn',
+      [CampaignStatus.Sent]: 'success',
+      [CampaignStatus.Cancelled]: 'secondary',
+    }) as const
+  )[status] ?? 'secondary';
+
+export const campaignAudienceKey = (audience: CampaignAudience) =>
+  `enums.campaignAudience.${CampaignAudience[audience]}`;
 
 /** Options for a select bound to a numeric enum (labels are translation keys). */
 export function enumOptions<T extends Record<string, string | number>>(
