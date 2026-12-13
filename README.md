@@ -99,6 +99,23 @@ npm start
 
 After a backend API change: start the services, then `npm run api:download && npm run api:generate`.
 
+## GitHub Pages (try it in a browser)
+
+`.github/workflows/pages.yml` publishes both apps as one static site on every push to `main`:
+`https://<owner>.github.io/PayaniWebAdmin/` (customer website, rendered in the browser) and
+`https://<owner>.github.io/PayaniWebAdmin/admin/` (admin panel). GitHub Pages only serves files, so the backend
+must run somewhere else with a public HTTPS address.
+
+1. Settings > Pages > Source: **GitHub Actions**. Pages deploys only from the repository's default branch, so make
+   `main` the default branch (Settings > General > Default branch).
+2. Settings > Secrets and variables > Actions > Variables: `PUBLIC_API_URL` = the gateway address, for example
+   `https://api.payani.lk`.
+3. On the backend gateway allow the site's origin: `Cors__AllowedOrigins__0=https://<owner>.github.io`.
+
+Build the same site locally with
+`PAGES_BASE=/PayaniWebAdmin/ PUBLIC_API_URL=... SITE_URL=... node scripts/build-pages.mjs` (output in `dist/pages`).
+The Pages website skips SSR, so search engines get less than from the Docker image below; use it for testing.
+
 ## Docker images (production)
 
 Both apps have a Dockerfile in `docker/`. The public addresses are baked into the build with build arguments

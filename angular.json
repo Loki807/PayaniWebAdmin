@@ -147,6 +147,12 @@
                   "with": "projects/payani-web/src/environments/environment.development.ts"
                 }
               ]
+            },
+            "pages": {
+              "server": false,
+              "ssr": false,
+              "prerender": false,
+              "outputMode": "static"
             }
           },
           "defaultConfiguration": "production"
