@@ -1,0 +1,80 @@
+name: GitHub Pages (website and admin panel)
+
+# Publishes the customer website and the admin panel as one static site on GitHub Pages:
+#
+#   https://<owner>.github.io/<repo>/        the customer website (rendered in the browser; no SSR server here)
+#   https://<owner>.github.io/<repo>/admin/  the admin panel
+#
+# One-time setup:
+#   1. Settings > Pages > Build and deployment > Source: "GitHub Actions".
+#   2. Settings > Secrets and variables > Actions > Variables: PUBLIC_API_URL = the API gateway's public HTTPS
+#      address, for example https://api.payani.lk. Without it the pages open but every search and sign-in fails.
+#   3. On the backend, allow this site's origin: Cors__AllowedOrigins__0=https://<owner>.github.io (lower case).
+#
+# Runs on every push to main and by hand (Actions > this workflow > Run workflow). On a pull request that changes
+# the Pages build it only builds, to prove it still works.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/pages.yml'
+      - 'scripts/build-pages.mjs'
+      - 'angular.json'
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PRIMEUI_LICENSE_KEY: ${{ secrets.PRIMEUI_LICENSE_KEY }}
+      PUBLIC_API_URL: ${{ vars.PUBLIC_API_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Work out the site address
+        id: site
+        run: |
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          repo="${GITHUB_REPOSITORY#*/}"
+          echo "base=/${repo}/" >> "$GITHUB_OUTPUT"
+          echo "url=https://${owner}.github.io/${repo}" >> "$GITHUB_OUTPUT"
+      - name: Build the static site
+        env:
+          PAGES_BASE: ${{ steps.site.outputs.base }}
+          SITE_URL: ${{ steps.site.outputs.url }}
+        run: |
+          if [ -z "$PUBLIC_API_URL" ]; then
+            echo "::warning::The repository variable PUBLIC_API_URL is not set, so the site calls the API address in the environment files. Set it to your backend's public HTTPS address."
+          fi
+          node scripts/build-pages.mjs
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/pages
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
