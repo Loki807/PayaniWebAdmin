@@ -27,6 +27,20 @@ function parseBody(body: unknown): ProblemBody | null {
   return body && typeof body === 'object' ? (body as ProblemBody) : null;
 }
 
+function isProblemBody(value: unknown): value is ProblemBody {
+  if (!value || typeof value !== 'object' || value instanceof Error) {
+    return false;
+  }
+
+  const candidate = value as ProblemBody & { type?: unknown };
+  return (
+    typeof candidate.code === 'string' ||
+    typeof candidate.type === 'string' ||
+    typeof candidate.title === 'string' ||
+    typeof candidate.detail === 'string'
+  );
+}
+
 export function describeProblem(error: unknown): ProblemText {
   const candidate = error as {
     status?: number;
@@ -35,7 +49,11 @@ export function describeProblem(error: unknown): ProblemText {
     message?: string;
   } | null;
   const status = candidate?.status ?? 0;
-  const body = parseBody(candidate?.response ?? candidate?.error);
+  // NSwag throws the parsed problem details object itself (not an ApiException) for documented error responses.
+  const body =
+    candidate?.response === undefined && candidate?.error === undefined && isProblemBody(candidate)
+      ? candidate
+      : parseBody(candidate?.response ?? candidate?.error);
   const details: string[] = [];
   if (body?.errors) {
     for (const messages of Object.values(body.errors)) {

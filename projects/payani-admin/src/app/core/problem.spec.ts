@@ -36,6 +36,21 @@ describe('describeProblem', () => {
     });
   });
 
+  it('reads the problem details object NSwag throws for a documented error response', () => {
+    const problem = describeProblem({
+      type: 'https://payani.lk/problems/payment.booking_not_found',
+      title: 'Booking was not found. If you just booked, try again in a moment.',
+      status: 404,
+      code: 'payment.booking_not_found',
+    });
+    expect(problem).toEqual({
+      status: 404,
+      code: 'payment.booking_not_found',
+      title: 'Booking was not found. If you just booked, try again in a moment.',
+      details: [],
+    });
+  });
+
   it('reports a network failure', () => {
     expect(describeProblem(new HttpErrorResponse({ status: 0 })).title).toBe('errors.network');
   });
